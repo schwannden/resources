@@ -43,7 +43,7 @@ test.describe('analytics opt-in build', () => {
     ]);
     const pageView = entries.find((entry) => entry[0] === 'event' && entry[1] === 'page_view');
     expect(pageView?.[2]).toEqual({
-      page_title: '資源庫 · Schwannden 的網頁應用與小工具',
+      page_title: '行間 · Schwannden 的網頁應用與小工具',
       page_location: `${GA_URL}/`,
     });
     expect(
@@ -58,7 +58,7 @@ test.describe('analytics opt-in build', () => {
     const nextEntries = await dataLayerEntries(page);
     const nextView = nextEntries.find((entry) => entry[0] === 'event' && entry[1] === 'page_view');
     expect(nextView?.[2]).toMatchObject({
-      page_title: 'Search · Resources',
+      page_title: 'Search · Between the Lines',
       page_location: `${GA_URL}/en/search/`,
       page_referrer: `${GA_URL}/`,
     });

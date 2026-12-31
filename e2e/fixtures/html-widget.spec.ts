@@ -4,7 +4,7 @@ import { ORIGIN, expectNoOverflow, guardExternal } from './helpers';
 const WIDGET_URL = 'http://127.0.0.1:4324';
 const RESOURCE_PATH = '/en/word-counter/';
 const RESOURCE_URL = `${ORIGIN}${RESOURCE_PATH}`;
-const IFRAME_SELECTOR = 'iframe[data-testid="word-counter-frame"]';
+const IFRAME_SELECTOR = 'iframe.html-widget';
 
 function recordLocalRequests(page: Page, paths: string[]): void {
   page.on('request', (request) => {
@@ -14,7 +14,7 @@ function recordLocalRequests(page: Page, paths: string[]): void {
 }
 
 test.describe('isolated HTML widget fixture', () => {
-  test('discovers the card from the manifest and serves only the English route', async ({
+  test('discovers the card and localizes the document inside the sandbox', async ({
     page,
     request,
   }) => {
@@ -24,14 +24,24 @@ test.describe('isolated HTML widget fixture', () => {
 
     await page.goto(`${WIDGET_URL}/`);
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW');
-    await expect(page.locator('.empty-state')).toBeVisible();
-    await expect(page.locator('.feature-card, .resource-card')).toHaveCount(0);
-    await expect(page.locator('a[href="/word-counter/"]')).toHaveCount(0);
+    await page.getByRole('link', { name: '字數統計', exact: true }).click();
+    await expect(page.locator('h1')).toHaveText('字數統計');
+    const frame = page.frameLocator(IFRAME_SELECTOR);
+    await expect(frame.locator('html')).toHaveAttribute('lang', 'zh-TW');
+    await expect(frame.getByRole('heading')).toHaveText('統計詞數與字元數');
+    await expect(frame.locator('body')).not.toContainText('Text to count');
+    await frame.getByLabel('要統計的文字').fill('讀詩');
+    await expect(frame.locator('#char-count')).toHaveText('2');
+    await page.locator('.site-lang').click();
+    await expect(page).toHaveURL(WIDGET_URL + RESOURCE_PATH);
+    await expect(frame.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(frame.locator('body')).not.toContainText('要統計的文字');
+    await expect(frame.getByRole('heading')).toHaveText('Count words and characters');
+    await page.locator('.site-brand').click();
+    await expect(page).toHaveURL(WIDGET_URL + '/en/');
+    const zhRoute = await request.get(WIDGET_URL + '/word-counter/');
+    expect(zhRoute.status()).toBe(200);
 
-    const zhRoute = await request.get(`${WIDGET_URL}/word-counter/`);
-    expect(zhRoute.status()).toBe(404);
-
-    await page.goto(`${WIDGET_URL}/en/`);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     const card = page.locator('.feature-card[data-resource-id="word-counter"]');
     await expect(card).toBeVisible();
@@ -60,9 +70,15 @@ test.describe('isolated HTML widget fixture', () => {
       'href',
       RESOURCE_URL,
     );
-    await expect(page.locator('link[rel="alternate"][hreflang="zh-TW"]')).toHaveCount(0);
-    await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveCount(0);
-    await expect(page.locator('.site-lang')).toHaveAttribute('href', '/');
+    await expect(page.locator('link[rel="alternate"][hreflang="zh-TW"]')).toHaveAttribute(
+      'href',
+      ORIGIN + '/word-counter/',
+    );
+    await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
+      'href',
+      ORIGIN + '/word-counter/',
+    );
+    await expect(page.locator('.site-lang')).toHaveAttribute('href', '/word-counter/');
 
     await expectNoOverflow(page);
     expect(requestedPaths.some((path) => path.includes('poetry'))).toBe(false);
@@ -83,7 +99,7 @@ test.describe('isolated HTML widget fixture', () => {
     const iframe = page.locator(IFRAME_SELECTOR);
     await expect(iframe).toHaveCount(1);
     await expect(iframe).toHaveAttribute('sandbox', 'allow-scripts');
-    await expect(iframe).toHaveAttribute('title', 'Word and character counter');
+    await expect(iframe).toHaveAttribute('title', 'Word Counter');
     expect(await iframe.getAttribute('src')).toBeNull();
     expect(await iframe.getAttribute('srcdoc')).toContain('id="word-input"');
     await expect(page.locator('#word-input, textarea, .counter')).toHaveCount(0);
@@ -132,7 +148,7 @@ test.describe('isolated HTML widget fixture', () => {
     expect(external).toEqual([]);
   });
 
-  test('publishes only the English URL in the sitemap and has no Poetry dependency', async ({
+  test('publishes both translations in the sitemap and has no Poetry dependency', async ({
     page,
     request,
   }) => {
@@ -144,15 +160,22 @@ test.describe('isolated HTML widget fixture', () => {
     expect(sitemap.status()).toBe(200);
     const xml = await sitemap.text();
     const locales = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-    expect(locales).toEqual([`${ORIGIN}/`, `${ORIGIN}/en/`, RESOURCE_URL]);
+    expect(locales).toEqual([
+      `${ORIGIN}/`,
+      `${ORIGIN}/en/`,
+      RESOURCE_URL,
+      ORIGIN + '/word-counter/',
+    ]);
     expect(xml).toContain(`<xhtml:link rel="alternate" hreflang="en" href="${RESOURCE_URL}" />`);
-    expect(xml).not.toContain(`${ORIGIN}/word-counter/`);
+    expect(xml).toContain(
+      `<xhtml:link rel="alternate" hreflang="zh-TW" href="${ORIGIN}/word-counter/" />`,
+    );
     expect(xml.toLowerCase()).not.toContain('poetry');
 
     const robots = await request.get(`${WIDGET_URL}/robots.txt`);
     expect(await robots.text()).toContain(`Sitemap: ${ORIGIN}/sitemap.xml`);
 
-    for (const path of ['/word-counter/', '/poetry/', '/en/poetry/', '/assets/poetry/']) {
+    for (const path of ['/poetry/', '/en/poetry/', '/assets/poetry/']) {
       const response = await request.get(`${WIDGET_URL}${path}`);
       expect(response.status(), path).toBe(404);
     }

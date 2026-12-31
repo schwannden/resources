@@ -9,6 +9,7 @@
   },
   "packageManager": "npm@11.16.0",
   "scripts": {
+    "new:resource": "node scripts/new-resource.ts",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "node scripts/preview.mjs",
@@ -19,6 +20,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "build:fixtures": "node scripts/build-fixtures.mjs",
+    "test:resources": "npm run build && npm run check:dist && playwright test e2e/site/resources.spec.ts",
     "test:e2e": "npm run build && node scripts/check-dist.mjs && playwright test",
     "test:e2e:fixtures": "npm run build:fixtures && playwright test --config playwright.fixtures.config.ts",
     "validate": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run test:e2e && npm run test:e2e:fixtures",
@@ -55,5 +57,14 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.79.0",
     "vitest": "5.1.2"
+  },
+  "overrides": {
+    "css-what": "8.1.0",
+    "svgo": {
+      "css-select": "7.0.0"
+    },
+    "cheerio": {
+      "parse5": "8.1.1"
+    }
   }
 }

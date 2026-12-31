@@ -1,12 +1,8 @@
 ---
-interface Props {
-  locale: 'zh-TW' | 'en';
-  path: string;
-}
+import type { ResourceProps as Props } from '@/lib/resource-pages';
 
-const { locale, path } = Astro.props;
+const { locale, path, homeHref, language } = Astro.props;
 const isZh = locale === 'zh-TW';
-const homeHref = isZh ? '/' : '/en/';
 ---
 
 <main
@@ -17,6 +13,9 @@ const homeHref = isZh ? '/' : '/en/';
 >
   <nav class="stage-note__nav" aria-label={isZh ? '範例導覽' : 'Example navigation'}>
     <a href={homeHref}>{isZh ? '← 返回目錄' : '← Back to the directory'}</a>
+    <a data-locale-switch href={language.href} lang={language.lang} hreflang={language.hreflang}>
+      {language.label}
+    </a>
   </nav>
   <p class="stage-note__eyebrow">{isZh ? '沉浸式範例' : 'Immersive fixture'}</p>
   <h1>{isZh ? '舞台備忘' : 'Stage Note'}</h1>
@@ -34,10 +33,6 @@ const homeHref = isZh ? '/' : '/en/';
       <span data-testid="stage-count">0</span>
     </p>
   </div>
-  <p class="stage-note__meta">
-    <span>locale: {locale}</span>
-    <span>path: {path || '(root)'}</span>
-  </p>
 </main>
 
 <style is:global>
@@ -112,14 +107,10 @@ const homeHref = isZh ? '/' : '/en/';
     margin: 0;
   }
 
-  .stage-note__meta {
+  .stage-note__nav {
     display: flex;
-    flex-wrap: wrap;
+    justify-content: space-between;
     gap: 1rem;
-    margin: 0;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.8rem;
-    color: #8fa1b5;
   }
 </style>
 

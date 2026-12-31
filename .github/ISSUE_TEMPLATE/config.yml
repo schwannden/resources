@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/schwannden/resources/security/advisories/new
+    about: Share the details privately with the maintainer.

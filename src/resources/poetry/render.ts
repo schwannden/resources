@@ -9,7 +9,10 @@ import prose from './content/prose.json';
 import ui from './content/ui.json';
 import glossary from './content/glossary.json';
 import timings from './content/timings.json';
-import { type Locale, readings, url, workPath } from './routes';
+import type { ResourceProps } from '../../lib/resource-pages';
+import { SITE_NAME } from '../../lib/site';
+import { localizePath } from '../../lib/urls';
+import { readings, workPath } from './routes';
 
 // All fragments are reviewed local sources. No file path comes from a request or manifest.
 const chapters = import.meta.glob<string>('./content/*/*.html', {
@@ -27,22 +30,34 @@ const destinations: Record<string, string> = anchors;
 const text = (s: string) => labels[s] ?? s;
 const compact = (s: string) => s.trim().replace(/\s+/g, ' ');
 function localize($: CheerioAPI, zh: boolean) {
-  // Pair lines inside the same numbered element so timing survives reflow, including shaped verse.
+  // Timing, links and notes refer to the numbered line in either edition.
   for (const node of $('[data-i18n]')) {
     const el = $(node),
       key = el.attr('data-i18n')!;
     const translation = passages[key];
-    if (translation == null) throw Error('Missing Chinese passage ' + key);
+    if (!translation?.trim()) throw Error('Missing Chinese passage ' + key);
+    if (zh) el.html(translation);
     if (el.hasClass('vtext')) {
       const line = el.closest('.vline');
       if (!line.attr('id')) line.attr('id', 'line-' + line.attr('data-line'));
-      el.attr('lang', 'en').after('<span class="vtext" lang="zh-TW">' + translation + '</span>');
-    } else if (zh) el.html(translation);
+      el.attr('lang', zh ? 'zh-TW' : 'en');
+    }
   }
-  if (!zh) return;
+  if (!zh) {
+    $('.beat-tw').remove();
+    return;
+  }
+  if ($('#skyslider').length) {
+    const [time, quote, comment] = prose.skies[2]!;
+    $('#sky-time')
+      .text('下午 ' + time)
+      .append('<small></small>');
+    $('#sky-quote').text(quote!);
+    $('#sky-comment').text(comment!);
+  }
   for (const node of $('*')) {
     const el = $(node);
-    if (el.closest('[data-i18n], [data-keep], [lang="en"], [lang="zh-TW"], svg').length) continue;
+    if (el.closest('[data-i18n], [lang|="en"], [lang|="zh"], svg').length) continue;
     for (const child of el.contents()) {
       if (child.type !== 'text') continue;
       const value = labels[compact(child.data)];
@@ -55,11 +70,11 @@ function localize($: CheerioAPI, zh: boolean) {
   }
 }
 
-export function render(locale: Locale, path: string) {
+export function render({ locale, path, homeHref, language }: ResourceProps) {
   const zh = locale === 'zh-TW';
   const label = (en: string, tw: string) => (zh ? tw : en);
-  const base = url(locale, '');
-  const to = (p: string) => url(locale, p);
+  const to = (p: string) => localizePath(locale, 'poetry/' + p);
+  const base = to('');
   const reading = readings.find(([, work]) => workPath(work) === path);
   const key = reading?.[0];
   const work = reading?.[1];
@@ -76,16 +91,17 @@ export function render(locale: Locale, path: string) {
   $('.skip').attr('href', '#' + view);
   localize($, zh);
   const title = (w: { en: string; zh: string }) => label(w.en, w.zh);
-  const back = label('All resources', '資源目錄');
-  const home = zh ? '/' : '/en/';
-  const alt = zh ? 'en' : 'zh-TW';
-  const link = $('#language').attr('href', url(alt, path)).attr('lang', alt).attr('hreflang', alt);
-  link
-    .attr('title', label('繁體中文', 'English'))
+  const back = SITE_NAME[locale];
+  const link = $('#language')
+    .attr('data-locale-switch', '')
+    .attr('href', language.href)
+    .attr('lang', language.lang)
+    .attr('hreflang', language.hreflang)
+    .attr('title', language.label)
     .attr('aria-label', label('切換為繁體中文', 'Switch to English'));
-  link.find('span').text(label('繁體中文', 'English'));
+  link.find('span').text(language.label);
   $('.directory-link')
-    .attr('href', home)
+    .attr('href', homeHref)
     .text('← ' + back);
   if (!poet) {
     const details = $('<details class="contents-index"></details>').appendTo(main);
@@ -102,18 +118,17 @@ export function render(locale: Locale, path: string) {
           .appendTo(nav);
         a.append('<small>§</small>');
         $('<span></span>').text(title(w)).appendTo(a);
-        $('<i></i>').attr('lang', alt).text(label(w.zh, w.en)).appendTo(a);
         a.append('<span aria-hidden="true">↗</span>');
       }
     }
-    $('#head .brand').attr('href', home).attr('aria-label', back);
+    $('#head .brand').attr('href', homeHref).attr('aria-label', back);
     $('#contents-toggle, #timeline, #mobile-contents, #glossary, #plate, #player').remove();
   } else {
     $('.directory-link').remove();
     $('#head .brand').attr('href', base).attr('aria-label', label('All poets', '所有詩人'));
     $('footer .head-in').prepend(
       $('<a class="textlink"></a>')
-        .attr('href', home)
+        .attr('href', homeHref)
         .text('← ' + back),
     );
     const list = readings.filter(([, w]) => w.poet === poet);
@@ -128,7 +143,6 @@ export function render(locale: Locale, path: string) {
           .appendTo(nav);
         $('<small></small>').text(String(n).padStart(2, '0')).appendTo(a);
         $('<span></span>').text(title(info)).appendTo(a);
-        $('<i></i>').attr('lang', alt).text(label(info.zh, info.en)).appendTo(a);
         a.append('<span aria-hidden="true">↗</span>');
       }
     }
@@ -138,26 +152,6 @@ export function render(locale: Locale, path: string) {
         .attr('href', to(poet))
         .text('← ' + title(poets[poet]));
       $('.chapter-intro').prepend(byline);
-      $('<p class="original-title"></p>')
-        .attr('lang', alt)
-        .text(label(work.zh, work.en))
-        .insertAfter('h1');
-      const display = $('<div class="display-mode" role="group"></div>').attr(
-        'aria-label',
-        label('Verse language', '詩句顯示'),
-      );
-      for (const [mode, name] of [
-        ['both', label('Parallel', '英中對照')],
-        ['en', 'English'],
-        ['zh', '中文'],
-      ] as const) {
-        $('<button type="button"></button>')
-          .attr('data-mode', mode)
-          .attr('aria-pressed', String(mode === 'both'))
-          .text(name)
-          .appendTo(display);
-      }
-      $('.tools').first().after(display);
       const nav = $('<nav class="adjacent"></nav>')
         .attr('aria-label', label('Read on', '繼續閱讀'))
         .appendTo(main);
@@ -204,11 +198,15 @@ export function render(locale: Locale, path: string) {
     keys.add(k);
     const track = works[k],
       src = '/assets/poetry/' + k + '.mp3';
+    if (zh) $(node).attr('aria-label', '聽〈' + track.zh + '〉英語朗讀');
     const audio = $('<audio preload="none"></audio>')
       .attr('id', 'audio-' + k)
       .attr('lang', track.lang)
       .attr('src', src);
-    audio.attr('data-reader', track.reader);
+    const credit = track.reader === 'Michael Maggs' ? passages.t226! : '英語 · ' + track.reader;
+    audio
+      .attr('data-reader', track.reader)
+      .attr('data-credit', label(track.reader + ' · English', credit));
     media.append(audio);
     const fallback = $('<noscript></noscript>');
     fallback.html(
@@ -226,39 +224,65 @@ export function render(locale: Locale, path: string) {
       .map((_, el) => el.attribs['data-gloss'] || el.attribs['data-key'])
       .get(),
   ]);
-  const entries = Object.entries(glossary).filter(([id]) => noteKeys.has(id));
-  const definitions = (l: 'en' | 'zh') =>
-    Object.fromEntries(entries.map(([k, rows]) => [k, rows.map((r) => [r.line, ...r[l]])]));
   const names = { ...works, ...prose.names };
-  const titles = (l: 'en' | 'zh') =>
-    Object.fromEntries(Object.entries(names).map(([k, v]) => [k, v[l]]));
-  const groups = Object.fromEntries(
-    Object.entries(archive.groups).filter(([id]) => $('[data-scan="' + id + '"]').length),
+  const entries = Object.entries(glossary).filter(([id]) => noteKeys.has(id));
+  // Keep each English word and its recording with the selected language's explanation.
+  const gloss = Object.fromEntries(
+    entries.map(([id, rows]) => [
+      id,
+      rows.map((row) => {
+        const [word, meaning, context, action] = zh ? row.zh : row.en;
+        if (!word || !meaning || !context || !action || !row.en[0])
+          throw Error('Incomplete word note in ' + id + ' at ' + row.line);
+        return {
+          line: row.line,
+          lemma: row.en[0],
+          word,
+          meaning,
+          context,
+          action,
+          sample: 'sample' in row ? row.sample : undefined,
+        };
+      }),
+    ]),
   );
+  for (const node of $('.gloss, .note-ref')) {
+    const id = node.attribs['data-key']!;
+    const index = node.attribs['data-i']!;
+    if (!gloss[id]?.[Number(index)]) throw Error('Missing word note ' + id + '/' + index);
+  }
+  const galleries = Object.entries(archive.groups)
+    .filter(([id]) => $('[data-scan="' + id + '"]').length)
+    .map(
+      ([id, [name, scans]]) =>
+        [
+          id,
+          { title: label(String(name), archive.labels[id as keyof typeof archive.labels]), scans },
+        ] as const,
+    );
+  const scanIds = new Set(galleries.flatMap(([, group]) => group.scans!));
   const data = {
     base,
     path,
     anchors,
-    BOOK: {
-      names: titles('en'),
-      gloss: definitions('en'),
-      gal: groups,
-      meta: archive.scans,
-      samples: Object.fromEntries(
-        entries.flatMap(([, rows]) => rows.map((r) => [r.en[0], 'sample' in r ? r.sample : null])),
-      ),
-      times: Object.fromEntries(Object.entries(timings).filter(([id]) => keys.has(id))),
-    },
-    TW: zh
-      ? {
-          ui,
-          names: titles('zh'),
-          gloss: definitions('zh'),
-          gallery: archive.labels,
-          skies: prose.skies,
-          passages: { t226: passages.t226 },
-        }
-      : {},
+    ui: zh ? ui : {},
+    names: Object.fromEntries(
+      Object.entries(names)
+        .filter(([id]) => noteKeys.has(id))
+        .map(([id, item]) => [id, title(item)]),
+    ),
+    gloss,
+    galleries: Object.fromEntries(galleries),
+    scans: Object.fromEntries(
+      Object.entries(archive.scans)
+        .filter(([id]) => scanIds.has(id))
+        .map(([id, scan]) => [
+          id,
+          { caption: label(scan.caption, scan.zh), source: scan.source, src: scan.src },
+        ]),
+    ),
+    times: Object.fromEntries(Object.entries(timings).filter(([id]) => keys.has(id))),
+    skies: zh && $('#skyslider').length ? prose.skies : undefined,
   };
   return { html: $.html() + $.html(media), data, view };
 }

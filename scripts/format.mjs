@@ -7,6 +7,14 @@ const root = resolve(import.meta.dirname, '..');
 const write = process.argv.includes('--write');
 
 const ROOT_FILES = [
+  'README.md',
+  'README.zh-TW.md',
+  'AGENTS.md',
+  'CONTRIBUTING.md',
+  'CODE_OF_CONDUCT.md',
+  'SECURITY.md',
+  'CONTENT-LICENSE.md',
+  '.github/PULL_REQUEST_TEMPLATE.md',
   'package.json',
   'tsconfig.json',
   'astro.config.ts',
@@ -17,7 +25,15 @@ const ROOT_FILES = [
   '.prettierrc.json',
 ];
 
-const DIRECTORIES = ['src', 'test', 'e2e', 'scripts', 'docs'];
+const DIRECTORIES = [
+  'src',
+  'test',
+  'e2e',
+  'scripts',
+  'docs',
+  '.agents/skills',
+  '.github/ISSUE_TEMPLATE',
+];
 
 // Literal content data, third-party assets and generated output are not formatted.
 const EXCLUDED_DIRS = [

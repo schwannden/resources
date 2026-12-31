@@ -6,7 +6,7 @@ import EmbeddedLayout from '../layouts/EmbeddedLayout.astro';
 import StandaloneLayout from '../layouts/StandaloneLayout.astro';
 import { resourceCardData } from '../lib/card-view';
 import { messages } from '../lib/messages';
-import { resolveResourcePage } from '../lib/resource-pages';
+import { resolveResourcePage, resourceProps } from '../lib/resource-pages';
 import type { Locale } from '../lib/site';
 
 interface Props {
@@ -93,7 +93,7 @@ const card = resourceCardData(catalog, resource, locale);
         layout === 'embedded' ? 'resource-content--embedded' : 'resource-content--standalone',
       ]}
     >
-      <Component locale={locale} path={page.relativePath} />
+      <Component {...resourceProps(page)} />
     </div>
   </article>
 </Layout>

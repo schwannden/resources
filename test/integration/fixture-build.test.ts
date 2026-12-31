@@ -149,50 +149,31 @@ function expectGenericHome($: cheerio.CheerioAPI, locale: Locale): void {
   }
 }
 
-const discoveryAlternates: Record<string, Partial<Record<Locale, string>>> = {
-  '/': { 'zh-TW': '/', en: '/en/' },
-  '/en/': { 'zh-TW': '/', en: '/en/' },
-  '/field-notes/': { 'zh-TW': '/field-notes/', en: '/en/field-notes/' },
-  '/en/field-notes/': { 'zh-TW': '/field-notes/', en: '/en/field-notes/' },
-  '/field-notes/chapters/first-light/': {
-    'zh-TW': '/field-notes/chapters/first-light/',
-    en: '/en/field-notes/chapters/first-light/',
-  },
-  '/en/field-notes/chapters/first-light/': {
-    'zh-TW': '/field-notes/chapters/first-light/',
-    en: '/en/field-notes/chapters/first-light/',
-  },
-  '/en/field-notes/chapters/first-light/marginalia/': {
-    en: '/en/field-notes/chapters/first-light/marginalia/',
-  },
-  '/reading-room/': { 'zh-TW': '/reading-room/' },
-  '/en/aurora-widget/': { en: '/en/aurora-widget/' },
-  '/stage-note/': { 'zh-TW': '/stage-note/', en: '/en/stage-note/' },
-  '/en/stage-note/': { 'zh-TW': '/stage-note/', en: '/en/stage-note/' },
-  '/search/': { 'zh-TW': '/search/', en: '/en/search/' },
-  '/en/search/': { 'zh-TW': '/search/', en: '/en/search/' },
-  '/categories/': { 'zh-TW': '/categories/', en: '/en/categories/' },
-  '/en/categories/': { 'zh-TW': '/categories/', en: '/en/categories/' },
-  '/categories/literature/': { 'zh-TW': '/categories/literature/' },
-  '/en/categories/tools/': { en: '/en/categories/tools/' },
-  '/tags/': { 'zh-TW': '/tags/', en: '/en/tags/' },
-  '/en/tags/': { 'zh-TW': '/tags/', en: '/en/tags/' },
-  '/tags/poetry/': { 'zh-TW': '/tags/poetry/' },
-  '/en/tags/audio/': { en: '/en/tags/audio/' },
-  '/en/tags/interactive/': { en: '/en/tags/interactive/' },
-};
+const discoveryRoutes = [
+  '/',
+  '/aurora-widget/',
+  '/field-notes/',
+  '/field-notes/chapters/first-light/',
+  '/field-notes/chapters/first-light/marginalia/',
+  '/reading-room/',
+  '/stage-note/',
+  '/search/',
+  '/categories/',
+  '/categories/literature/',
+  '/categories/tools/',
+  '/tags/',
+  '/tags/audio/',
+  '/tags/interactive/',
+  '/tags/poetry/',
+].flatMap((path) => [path, '/en' + path]);
 
 function expectedAlternates(route: string) {
-  const paths = discoveryAlternates[route] ?? {};
-  const expected: Array<{ hreflang: 'zh-TW' | 'en' | 'x-default'; href: string }> = (
-    ['zh-TW', 'en'] as const
-  )
-    .filter((locale) => paths[locale])
-    .map((locale) => ({ hreflang: locale, href: `${origin}${paths[locale]}` }));
-  if (paths['zh-TW']) {
-    expected.push({ hreflang: 'x-default', href: `${origin}${paths['zh-TW']}` });
-  }
-  return expected;
+  const path = route.replace(/^\/en\//, '/');
+  return [
+    { hreflang: 'zh-TW', href: origin + path },
+    { hreflang: 'en', href: origin + '/en' + path },
+    { hreflang: 'x-default', href: origin + path },
+  ];
 }
 
 let discovery: Dist;
@@ -238,7 +219,7 @@ beforeAll(() => {
 
 describe('discovery fixture build', () => {
   it('emits exactly the published routes allowed by the catalog rules', () => {
-    expect(discovery.htmlRoutes).toEqual(Object.keys(discoveryAlternates).sort());
+    expect(discovery.htmlRoutes).toEqual([...discoveryRoutes].sort());
     expect(discovery.has('404.html')).toBe(true);
     expect(discovery.has('sitemap.xml')).toBe(true);
     expect(discovery.has('robots.txt')).toBe(true);
@@ -337,7 +318,8 @@ describe('discovery fixture build', () => {
     const page = cheerio.load(html);
     expect(page('link[rel="canonical"]').length).toBe(0);
     expect(page('meta[name="robots"]').attr('content')).toContain('noindex');
-    expect(page('h1').length).toBe(1);
+    expect(page('div[data-error-locale] h1').text()).toBe('找不到這一頁');
+    expect(page('template[data-error-locale="en"]').text()).toContain('Page not found');
     expect(page('html').attr('lang')).toBe('zh-TW');
   });
 
@@ -366,7 +348,7 @@ describe('discovery fixture build', () => {
       zh('.resource-grid .resource-card__title a')
         .map((_, element) => zh(element).attr('href'))
         .get(),
-    ).toEqual(['/field-notes/', '/reading-room/', '/stage-note/']);
+    ).toEqual(['/aurora-widget/', '/field-notes/', '/reading-room/', '/stage-note/']);
     expect(
       zh('.browse-card')
         .map((_, element) => zh(element).attr('href'))
@@ -389,18 +371,13 @@ describe('discovery fixture build', () => {
       en('.resource-grid .resource-card__title a')
         .map((_, element) => en(element).attr('href'))
         .get(),
-    ).toEqual(['/en/aurora-widget/', '/en/field-notes/', '/en/stage-note/']);
+    ).toEqual(['/en/aurora-widget/', '/en/field-notes/', '/en/reading-room/', '/en/stage-note/']);
     expect(
       en('.browse-card')
         .map((_, element) => en(element).attr('href'))
         .get(),
     ).toEqual(['/en/search/', '/en/categories/', '/en/tags/']);
     expect(en('.site-lang').attr('href')).toBe('/');
-    expect(
-      en('.resource-grid .resource-card__title a')
-        .map((_, element) => en(element).attr('href'))
-        .get(),
-    ).not.toContain('/en/reading-room/');
   });
 
   it('renders generic resource pages with layout chrome, metadata and localized content', () => {
@@ -431,14 +408,18 @@ describe('discovery fixture build', () => {
     expect(discovery.resolves(cover.attr('src') ?? '')).toBe(true);
     expect(cover.attr('width')).toBeTruthy();
     expect(cover.attr('height')).toBeTruthy();
-    expect(zhRoot('blockquote[lang="en"]').length).toBe(1);
-    expect(zhRoot('.resource-subnav__link').length).toBe(2);
+    expect(zhRoot('blockquote').text()).toContain('我們所謂的開始');
+    expect(zhRoot('.resource-subnav__link').length).toBe(3);
     expect(zhRoot('.resource-subnav__link[aria-current="page"]').text()).toBe('總覽');
     expect(
       zhRoot('.resource-subnav__link')
         .map((_, element) => zhRoot(element).attr('href'))
         .get(),
-    ).toEqual(['/field-notes/', '/field-notes/chapters/first-light/']);
+    ).toEqual([
+      '/field-notes/',
+      '/field-notes/chapters/first-light/',
+      '/field-notes/chapters/first-light/marginalia/',
+    ]);
 
     const zhNested = discovery.route$('/field-notes/chapters/first-light/');
     expect(zhNested('h1').text()).toBe('第一道晨光');
@@ -455,20 +436,17 @@ describe('discovery fixture build', () => {
 
     const enMarginalia = discovery.route$('/en/field-notes/chapters/first-light/marginalia/');
     expect(enMarginalia('h1').text()).toBe('Marginalia');
-    expect(enMarginalia('.resource-content').text()).toContain('read it once for sound');
+    expect(enMarginalia('.resource-content').text()).toContain('Read it once for sound');
     expect(enMarginalia('.resource-subnav__link').length).toBe(3);
     expect(enMarginalia('meta[property="og:type"]').attr('content')).toBe('article');
-    expect(enMarginalia('link[rel="alternate"][hreflang="zh-TW"]').length).toBe(0);
-    expect(enMarginalia('link[rel="alternate"][hreflang="x-default"]').length).toBe(0);
+    const zhPath = '/field-notes/chapters/first-light/marginalia/';
+    expect(enMarginalia('.site-lang').attr('href')).toBe(zhPath);
+    expect(discovery.route$(zhPath)('h1').text()).toBe('頁邊札記');
 
-    const zhOnly = discovery.route$('/reading-room/');
-    expect(zhOnly('h1').text()).toBe('閱讀室');
-    expect(zhOnly('link[rel="alternate"][hreflang="zh-TW"]').attr('href')).toBe(
-      `${origin}/reading-room/`,
-    );
-    expect(zhOnly('link[rel="alternate"][hreflang="en"]').length).toBe(0);
-    expect(zhOnly('meta[property="og:locale:alternate"]').length).toBe(0);
-    expect(zhOnly('.site-lang').attr('href')).toBe('/en/');
+    const zhRoom = discovery.route$('/reading-room/');
+    expect(zhRoom('h1').text()).toBe('閱讀室');
+    expect(zhRoom('.site-lang').attr('href')).toBe('/en/reading-room/');
+    expect(discovery.route$('/en/reading-room/')('h1').text()).toBe('Reading Room');
   });
 
   it('renders immersive resources without site chrome or generic CSS', () => {
@@ -516,20 +494,20 @@ describe('discovery fixture build', () => {
     expect(zhSearch('.catalog-page').attr('data-page')).toBe('search');
     expect(zhSearch('h1').text()).toBe('搜尋');
     expect(zhSearch('#catalog-search-input').length).toBe(1);
-    expect(zhSearch('#search-results .resource-card').length).toBe(3);
+    expect(zhSearch('#search-results .resource-card').length).toBe(4);
     expect(zhSearch('noscript').text()).toContain('JavaScript');
     expect(zhSearch('meta[name="robots"]').attr('content')).toContain('noindex');
 
     const enSearch = discovery.route$('/en/search/');
-    expect(enSearch('#search-results .resource-card').length).toBe(3);
-    expect(enSearch('.search-summary__count').text()).toBe('3 resources');
+    expect(enSearch('#search-results .resource-card').length).toBe(4);
+    expect(enSearch('.search-summary__count').text()).toBe('4 resources');
 
     const zhCategories = discovery.route$('/categories/');
     expect(
       zhCategories('.facet-card__link')
         .map((_, element) => zhCategories(element).attr('href'))
         .get(),
-    ).toEqual(['/categories/literature/']);
+    ).toEqual(['/categories/literature/', '/categories/tools/']);
     const zhLiterature = discovery.route$('/categories/literature/');
     expect(zhLiterature('h1').text()).toBe('分類：文學');
     expect(
@@ -544,7 +522,7 @@ describe('discovery fixture build', () => {
       enCategories('.facet-card__link')
         .map((_, element) => enCategories(element).attr('href'))
         .get(),
-    ).toEqual(['/en/categories/tools/']);
+    ).toEqual(['/en/categories/literature/', '/en/categories/tools/']);
     const enTools = discovery.route$('/en/categories/tools/');
     expect(enTools('h1').text()).toBe('Category: Tools');
     expect(
@@ -558,7 +536,7 @@ describe('discovery fixture build', () => {
       zhTags('.facet-card__link')
         .map((_, element) => zhTags(element).attr('href'))
         .get(),
-    ).toEqual(['/tags/poetry/']);
+    ).toEqual(['/tags/audio/', '/tags/interactive/', '/tags/poetry/']);
     expect(discovery.route$('/tags/poetry/').text()).toContain('標籤：詩歌');
 
     const enTags = discovery.route$('/en/tags/');
@@ -566,7 +544,7 @@ describe('discovery fixture build', () => {
       enTags('.facet-card__link')
         .map((_, element) => enTags(element).attr('href'))
         .get(),
-    ).toEqual(['/en/tags/audio/', '/en/tags/interactive/']);
+    ).toEqual(['/en/tags/audio/', '/en/tags/interactive/', '/en/tags/poetry/']);
     expect(discovery.route$('/en/tags/audio/').text()).toContain('Tag: Audio');
     expect(discovery.route$('/en/tags/interactive/').text()).toContain('Tag: Interactive');
   });

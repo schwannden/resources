@@ -3,11 +3,12 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import * as cheerio from 'cheerio';
 import { parse as parseYaml } from 'yaml';
+import { DEFAULT_LOCALE, LOCALES, SITE_ORIGIN, otherLocale } from '../src/lib/site.ts';
 import { parseGaId } from '../src/lib/analytics.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const dist = resolve(root, process.env.ASTRO_OUT_DIR ?? './dist');
-const origin = 'https://resources.schwannden.com';
+const origin = SITE_ORIGIN;
 const gaId = parseGaId(process.env.NEXT_PUBLIC_GA_ID);
 const failures = [];
 
@@ -129,7 +130,7 @@ for (const rel of relFiles.filter((path) => path.endsWith('.html')).sort()) {
   const route = routeOf(rel);
   const isNotFound = rel === '404.html';
   const lang = $('html').attr('lang') ?? '';
-  if (!['zh-TW', 'en'].includes(lang)) fail(`${rel}: invalid html lang "${lang}"`);
+  if (!LOCALES.includes(lang)) fail(`${rel}: invalid html lang "${lang}"`);
 
   const title = $('title').first().text().trim();
   if (!title) fail(`${rel}: missing title`);
@@ -166,6 +167,28 @@ for (const rel of relFiles.filter((path) => path.endsWith('.html')).sort()) {
         href: $(element).attr('href') ?? '',
       }))
       .get();
+    for (const required of [...LOCALES, 'x-default']) {
+      if (alternates.filter((alt) => alt.hreflang === required).length !== 1) {
+        fail(`${rel}: expected one ${required} alternate`);
+      }
+    }
+    const other = otherLocale(lang);
+    const translated = alternates.find((alt) => alt.hreflang === other);
+    const switches = $('a[data-locale-switch]');
+    if (!switches.length) fail(`${rel}: missing language switch`);
+    for (const link of switches) {
+      if (
+        $(link).attr('hreflang') !== other ||
+        $(link).attr('lang') !== other ||
+        origin + $(link).attr('href') !== translated?.href
+      ) {
+        fail(`${rel}: language switch must link to its ${other} alternate`);
+      }
+    }
+    for (const frame of $('iframe[srcdoc]')) {
+      const content = cheerio.load($(frame).attr('srcdoc'));
+      if (content('html').attr('lang') !== lang) fail(`${rel}: embedded HTML must use ${lang}`);
+    }
     const selfAlternate = alternates.find((alt) => alt.hreflang === lang);
     if (!selfAlternate || selfAlternate.href !== canonicalUrl) {
       fail(`${rel}: missing reciprocal self hreflang`);
@@ -330,9 +353,8 @@ for (const entry of resourceDirs) {
   }
   if (!manifest || manifest.status !== 'published' || manifest.id !== entry.name) continue;
   checkedResources += 1;
-  for (const locale of Object.keys(manifest.locales ?? {})) {
-    if (!['zh-TW', 'en'].includes(locale)) continue;
-    const prefix = locale === 'zh-TW' ? '' : `${locale}/`;
+  for (const locale of LOCALES) {
+    const prefix = locale === DEFAULT_LOCALE ? '' : `${locale}/`;
     const rel = `${prefix}${manifest.id}/index.html`;
     const html = textFiles.get(rel);
     if (!html) {

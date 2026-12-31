@@ -13,7 +13,8 @@ import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
 import { parse } from 'yaml';
 import { manifestSchema, type ResourceManifest } from '../lib/manifest';
-import { LOCALES, type Locale } from '../lib/site';
+import { LOCALES } from '../lib/site';
+import { localizePath } from '../lib/urls';
 
 const VIRTUAL_MODULES = 'virtual:resource-modules';
 const RESOLVED_MODULES = `\0${VIRTUAL_MODULES}`;
@@ -128,38 +129,16 @@ export default function resourcePipeline(): AstroIntegration {
           const wrapperImport = `/src/components/${wrapper}.astro`;
           const componentImport = toModuleUrl(resource.pageFile);
 
-          for (const locale of LOCALES satisfies readonly Locale[]) {
-            if (!manifest.locales[locale]) continue;
-            const prefix = locale === 'zh-TW' ? '' : `/${locale}`;
-            const rootFile = path.join(generatedDir, `${folder}-${locale}-root.astro`);
+          for (const locale of LOCALES) {
+            const entrypoint = path.join(generatedDir, `${folder}-${locale}.astro`);
             writeFileSync(
-              rootFile,
+              entrypoint,
               [
                 '---',
                 `import ResourcePage from ${JSON.stringify(wrapperImport)};`,
                 `import ResourceComponent from ${JSON.stringify(componentImport)};`,
-                '---',
-                `<ResourcePage resourceId=${JSON.stringify(folder)} locale=${JSON.stringify(locale)} relativePath="" Component={ResourceComponent} />`,
-                '',
-              ].join('\n'),
-            );
-            injectRoute({
-              pattern: `${prefix}/${folder}`,
-              entrypoint: rootFile,
-              prerender: true,
-            });
-
-            if (!resource.routesFile) continue;
-            const nestedFile = path.join(generatedDir, `${folder}-${locale}-nested.astro`);
-            writeFileSync(
-              nestedFile,
-              [
-                '---',
-                `import ResourcePage from ${JSON.stringify(wrapperImport)};`,
-                `import ResourceComponent from ${JSON.stringify(componentImport)};`,
-                `import { resourceStaticPaths } from "/src/lib/resource-pages";`,
-                '',
-                `export const getStaticPaths = () => resourceStaticPaths(${JSON.stringify(folder)}, ${JSON.stringify(locale)});`,
+                'import { resourceStaticPaths } from "/src/lib/resource-pages";',
+                `export const getStaticPaths = () => resourceStaticPaths(${JSON.stringify(folder)});`,
                 'const { subpath } = Astro.params;',
                 '---',
                 `<ResourcePage resourceId=${JSON.stringify(folder)} locale=${JSON.stringify(locale)} relativePath={subpath ?? ""} Component={ResourceComponent} />`,
@@ -167,8 +146,8 @@ export default function resourcePipeline(): AstroIntegration {
               ].join('\n'),
             );
             injectRoute({
-              pattern: `${prefix}/${folder}/[...subpath]`,
-              entrypoint: nestedFile,
+              pattern: `${localizePath(locale, folder)}[...subpath]`,
+              entrypoint,
               prerender: true,
             });
           }

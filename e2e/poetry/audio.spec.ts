@@ -293,12 +293,13 @@ test('line following tracks the heard line and yields to manual scrolling', asyn
   const scrollBeforeWheel = await settledScrollY(page);
   expect(scrollBeforeWheel).toBeGreaterThan(200);
 
-  // Manual scrolling turns following off and the next seek must not drag the page.
+  // Scroll past line 3. With one translation per page, it can fit alongside line 8.
   await page.mouse.move(300, 320);
-  await page.mouse.wheel(0, -200);
+  await page.mouse.wheel(0, page.viewportSize()!.height);
   await expect(page.locator('#follow')).toHaveAttribute('aria-pressed', 'false');
   await expect.poll(() => page.evaluate(() => window.scrollY)).not.toBe(scrollBeforeWheel);
   const scrollAfterWheel = await settledScrollY(page);
+  await expect(page.locator('#line-3')).not.toBeInViewport();
   await seekTo(page, 15);
   await expect(page.locator('.heard')).toHaveId('line-3');
   // Only layout reflow (the heard-line highlight has a border) may nudge the scroll a few pixels.

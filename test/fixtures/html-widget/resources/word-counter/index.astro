@@ -1,72 +1,9 @@
 ---
-import widgetHtml from './widget.html?raw';
+import HtmlWidget from '@/components/HtmlWidget.astro';
+import type { ResourceProps as Props } from '@/lib/resource-pages';
+import html from './widget.html?raw';
 
-interface Props {
-  locale: 'zh-TW' | 'en';
-  path: string;
-}
-
-const { locale, path } = Astro.props;
+const { title, locale } = Astro.props;
 ---
 
-<div
-  class="word-counter-host"
-  data-fixture-resource="word-counter"
-  data-fixture-locale={locale}
-  data-fixture-path={path || 'root'}
->
-  <iframe
-    class="word-counter-frame"
-    data-testid="word-counter-frame"
-    title="Word and character counter"
-    sandbox="allow-scripts"
-    srcdoc={widgetHtml}
-  ></iframe>
-</div>
-
-<style>
-  .word-counter-host {
-    width: 100%;
-  }
-
-  .word-counter-frame {
-    display: block;
-    box-sizing: border-box;
-    width: 100%;
-    height: 300px;
-    border: 1px solid #d8cbb4;
-    border-radius: 12px;
-    background: #fffdf8;
-  }
-</style>
-
-<script>
-  const MIN_FRAME_HEIGHT = 160;
-  const MAX_FRAME_HEIGHT = 1600;
-  const frames = document.querySelectorAll<HTMLIFrameElement>('.word-counter-frame');
-
-  function requestHeight(frame: HTMLIFrameElement) {
-    frame.contentWindow?.postMessage({ type: 'word-counter:request-height' }, '*');
-  }
-
-  for (const frame of frames) {
-    window.addEventListener('message', (event) => {
-      if (event.source !== frame.contentWindow) return;
-      const data: unknown = event.data;
-      if (!data || typeof data !== 'object') return;
-      const { type, height } = data as { type?: unknown; height?: unknown };
-      if (
-        type !== 'word-counter:height' ||
-        typeof height !== 'number' ||
-        !Number.isFinite(height)
-      ) {
-        return;
-      }
-      const clamped = Math.max(MIN_FRAME_HEIGHT, Math.min(MAX_FRAME_HEIGHT, Math.ceil(height)));
-      const chromeHeight = frame.offsetHeight - frame.clientHeight;
-      frame.style.height = `${clamped + chromeHeight}px`;
-    });
-    frame.addEventListener('load', () => requestHeight(frame));
-    requestHeight(frame);
-  }
-</script>
+<HtmlWidget {title} {locale} {html} />

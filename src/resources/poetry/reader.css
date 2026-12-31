@@ -3717,7 +3717,10 @@ html:lang(zh) .buckle .rendering {
 html:lang(zh) .metre .bars {
   padding-bottom: 14px;
 }
-html:lang(zh) .beat-tw {
+html:lang(zh) .metre:not(.marked) .bars {
+  display: none;
+}
+html:lang(zh) .metre:not(.marked) .beat-tw {
   display: block;
   margin: 0 0 28px 34px;
   padding-left: 1em;
@@ -5255,7 +5258,7 @@ main[data-volume] {
     justify-content: center;
   }
 }
-/* The printed table of contents, reading modes and end-of-chapter navigation. */
+/* The printed table of contents and end-of-chapter navigation. */
 .reader [id] {
   scroll-margin-top: calc(var(--bar) + 1.25rem);
 }
@@ -5271,12 +5274,6 @@ main[data-volume] {
 .reader .back-to-text {
   display: inline-block;
   margin-block: 1.25em;
-}
-.chapter-intro .original-title:lang(en),
-.chapter-intro .original-title:lang(zh) {
-  font: italic 450 clamp(20px, 2vw, 29px)/1.38 var(--font);
-  color: var(--bronze);
-  margin: 0.15em auto 1.3em;
 }
 .reader :is(.byline, .source-link, .back-to-text, .directory-link, .adjacent a):hover {
   text-decoration: underline;
@@ -5310,7 +5307,7 @@ main[data-volume] {
 }
 .readings a {
   display: grid;
-  grid-template-columns: 2em 1.4fr 1fr 1em;
+  grid-template-columns: 2em 1fr 1em;
   gap: 0.8rem;
   align-items: baseline;
   padding: 1.35rem 0.5rem;
@@ -5321,11 +5318,6 @@ main[data-volume] {
 .readings a > span:last-child {
   color: var(--bronze);
   font: 500 16px/1.4 var(--ui);
-}
-.readings i {
-  font-size: 0.74em;
-  line-height: 1.5;
-  color: var(--muted);
 }
 .readings a:hover {
   background: var(--sub);
@@ -5339,30 +5331,6 @@ main[data-volume] {
 .contents-index .readings {
   padding: 1rem 0;
 }
-.display-mode {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 4px;
-  margin: 1.5rem 0 0.5rem;
-  font: 500 14px/1.5 var(--ui);
-}
-.display-mode button {
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--text);
-  padding: 9px 16px;
-  border-radius: 50px;
-}
-.display-mode button[aria-pressed='true'] {
-  background: var(--sub);
-  border-color: var(--linegold);
-  color: var(--title);
-}
-.reader[data-mode='zh'] .vtext:lang(en),
-.reader[data-mode='en'] .vtext:lang(zh) {
-  display: none;
-}
 .reader .verse .vtext[lang='en'] {
   font-family: Newsreader, Georgia, serif;
   font-weight: 420;
@@ -5373,11 +5341,6 @@ main[data-volume] {
   font-family: 'Reader Song', 'Songti TC', serif;
   font-weight: 470;
   line-height: 1.8;
-}
-.reader:not([data-mode='zh']) .verse .vtext[lang='zh-TW'] {
-  font-size: 0.88em;
-  color: var(--muted);
-  margin: 0.08em 0 0.7em;
 }
 .reader .verse .vline.heard .vtext {
   color: var(--title);
@@ -5406,17 +5369,6 @@ main[data-volume] {
     grid-template-columns: 1.25em 1fr 1em;
     row-gap: 0.15em;
     column-gap: 0.5em;
-  }
-  .readings a i {
-    grid-column: 2;
-    grid-row: 2;
-  }
-  .readings a > span:last-child {
-    grid-row: 1;
-    grid-column: 3;
-  }
-  .display-mode button {
-    padding: 8px 12px;
   }
   .reader footer .head-in {
     gap: 0.65em;

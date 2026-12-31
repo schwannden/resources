@@ -4,6 +4,9 @@ type: widget
 layout: embedded
 status: published
 locales:
+  zh-TW:
+    title: 無效的資料夾名稱
+    description: 這是資料夾命名規則的測試。
   en:
     title: Bad slug fixture
     description: This folder name is not a valid resource slug and must fail the build.

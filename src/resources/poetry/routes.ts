@@ -1,12 +1,9 @@
 import poets from './content/poets.json';
 import works from './content/works.json';
 
-export type Locale = 'en' | 'zh-TW';
 export type Work = (typeof works)[keyof typeof works];
 export const readings = Object.entries(works);
 export const workPath = (work: Work) => work.poet + '/' + work.slug;
-export const url = (locale: Locale, path: string) =>
-  (locale === 'en' ? '/en' : '') + '/poetry/' + (path ? path + '/' : '');
 
 function page(path: string, item: (typeof poets)[keyof typeof poets], by?: typeof poets.herbert) {
   return {

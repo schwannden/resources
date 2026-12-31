@@ -55,8 +55,8 @@ describe('SEO builders', () => {
       origin,
     });
 
-    expect(SITE_NAME['zh-TW']).toBe('資源庫');
-    expect(seo.title).toBe('英詩選讀 · 資源庫');
+    expect(SITE_NAME['zh-TW']).toBe('行間');
+    expect(seo.title).toBe('英詩選讀 · 行間');
     expect(seo.canonical).toBe(`${origin}/poetry/`);
     expect(seo.alternates.map((alternate) => alternate.hreflang)).toEqual([
       'zh-TW',
@@ -65,8 +65,8 @@ describe('SEO builders', () => {
     ]);
     expect(seo.og).toEqual({
       type: 'website',
-      siteName: '資源庫',
-      title: '英詩選讀 · 資源庫',
+      siteName: '行間',
+      title: '英詩選讀 · 行間',
       description: '描述',
       url: `${origin}/poetry/`,
       locale: 'zh_TW',
@@ -80,7 +80,7 @@ describe('SEO builders', () => {
     });
     expect(seo.twitter).toEqual({
       card: 'summary_large_image',
-      title: '英詩選讀 · 資源庫',
+      title: '英詩選讀 · 行間',
       description: '描述',
       image: `${origin}/_astro/cover.webp`,
       imageAlt: '封面',
@@ -99,7 +99,7 @@ describe('SEO builders', () => {
       type: 'article',
       origin,
     });
-    expect(seo.title).toBe('Search · Resources');
+    expect(seo.title).toBe('Search · Between the Lines');
     expect(seo.canonical).toBeUndefined();
     expect(seo.og.url).toBeUndefined();
     expect(seo.og.locale).toBe('en_US');
@@ -127,16 +127,16 @@ describe('structured data', () => {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
       '@id': `${origin}/en/#website`,
-      name: 'Resources',
+      name: 'Between the Lines',
       description:
-        'Explore the small web apps and HTML widgets I build. Open any of them right in your browser.',
+        'I share ideas through interactive essays, illustrations and small web apps. Pick one to explore.',
       url: `${origin}/en/`,
       inLanguage: 'en',
     });
     expect(websiteJsonLd('zh-TW', origin)[0]).toMatchObject({
       '@type': 'WebSite',
-      name: '資源庫',
-      description: '這裡收錄我做的網頁應用和 HTML 小工具。挑一個，打開就能用。',
+      name: '行間',
+      description: '我把想法做成互動網頁，從圖解、文章到小工具，都收在這裡。',
       url: `${origin}/`,
       inLanguage: 'zh-TW',
     });

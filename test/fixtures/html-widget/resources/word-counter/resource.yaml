@@ -4,6 +4,9 @@ type: widget
 layout: embedded
 status: published
 locales:
+  zh-TW:
+    title: 字數統計
+    description: 輸入或貼上文字，即時統計詞數與字元數。
   en:
     title: Word Counter
     description: A self-contained HTML widget that counts words and characters as you type.

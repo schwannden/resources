@@ -1,21 +1,18 @@
-# Resources · 網頁應用與小工具
+# Between the Lines
 
-[Resources](https://resources.schwannden.com/en/) is Schwannden’s catalog of small web apps and HTML widgets. Each app has its own folder, URL and interface. The catalog builds the directory, language links, search and sitemap from the apps’ manifests.
+[繁體中文](README.zh-TW.md) · [Visit the site](https://resources.schwannden.com/en/) · [Open the Poetry Reader](https://resources.schwannden.com/en/poetry/)
 
-[資源庫](https://resources.schwannden.com/)收錄我做的網頁應用與 HTML 小工具。每個工具都有自己的網址，可以直接分享，也能從目錄找到。
+[![Checks and publishing](https://github.com/schwannden/resources/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/schwannden/resources/actions/workflows/ci.yml)
 
-## Add an app
+I make interactive essays, illustrations and small web apps. This is where I publish them. Each project lives in one folder and gets a shareable URL in Traditional Chinese and English.
 
-1. Create `src/resources/<id>/`. For an existing self-contained HTML file, start with the [working widget example](test/fixtures/html-widget/resources/word-counter/).
-2. Set the matching folder ID, title, description, languages and layout in `resource.yaml`. Use `draft` to leave an app out of the build.
-3. Render the app in `index.astro`. Use plain HTML, CSS and JavaScript, or add a React island for more complex controls. An optional `routes.ts` declares nested pages.
-4. Run `npm run validate`. Published apps appear at `/<id>/` for Traditional Chinese and `/en/<id>/` for English, according to the languages supplied.
+[![Between the Lines, apps and widgets by Schwannden](src/assets/og-en.png)](https://resources.schwannden.com/en/)
 
-The [author guide](docs/adding-a-resource.md) covers all three layouts. A small widget can use the catalog header and navigation. A standalone page gets a wider canvas. An immersive app controls the whole page, as in the first published app, [The Poetry Reader](src/resources/poetry/).
+The first project is [The Poetry Reader](src/resources/poetry/). Follow along with 27 English recordings, tap a word for a note or browse manuscripts and early editions. Change language at any point to read the same passage in the other edition. The directory and all apps remember that choice together.
 
 ## Run locally
 
-Use Node.js `24.18.0` and npm `11.16.0` as pinned in `package.json`.
+Use Node.js `24.18.0` and npm `11.16.0`.
 
 ```sh
 npm ci
@@ -23,21 +20,28 @@ npx playwright install chromium
 npm run dev
 ```
 
+Open [the English directory](http://localhost:4321/en/) or [the Traditional Chinese directory](http://localhost:4321/).
+
+## Publish an HTML project
+
 ```sh
-npm run build
-npm run preview
-npm run validate
+npm run new:resource -- moon-phases ./moon-phases.html
 ```
 
-`npm run build` writes the static site to `dist/`. `npm run preview` serves `dist/` locally at [http://127.0.0.1:4321](http://127.0.0.1:4321) with production-like trailing-slash routing and real `404` responses. `npm run validate` runs linting, formatting, type checks, unit tests, one production build, output checks and browser tests.
+Omit the file to start with the [working Word Counter](test/fixtures/html-widget/resources/word-counter/). The command creates a draft under `src/resources/moon-phases/` and leaves the original file alone.
 
-## Documentation
+1. Edit the two titles and descriptions in `resource.yaml`. Adapt the HTML to the [shared language setting](docs/adding-a-resource.md#translate-the-html).
+2. Set `status: published` locally and restart Astro. Try `/moon-phases/` and `/en/moon-phases/`.
+3. Run `npm run validate` and open a pull request. A checked merge to `main` publishes the site.
 
-- [Architecture](docs/architecture.md) explains how Astro discovers apps and builds the static site.
-- [Development](docs/development.md) covers the local toolchain and configuration.
-- [Testing](docs/testing.md) describes the output checks and browser tests.
-- [Publishing](docs/publishing.md) covers releases to Cloudflare Workers Static Assets and recovery.
+Astro builds the directory, metadata, navigation and sitemap from the manifests. Use an [Astro component or immersive layout](docs/adding-a-resource.md#write-a-native-astro-page) when the project needs its own interface or nested pages.
+
+## Project guides
+
+[Author a resource](docs/adding-a-resource.md) · [Architecture](docs/architecture.md) · [Development](docs/development.md) · [Testing](docs/testing.md) · [Publishing and recovery](docs/publishing.md)
+
+[Contributions](CONTRIBUTING.md) and translation corrections are welcome. Please follow the [code of conduct](CODE_OF_CONDUCT.md) and [report security concerns privately](SECURITY.md).
 
 ## Licensing
 
-Source code and configuration use the [MIT License](LICENSE). Branding, site copy, Poetry content and third-party material have separate boundaries described in [CONTENT-LICENSE.md](CONTENT-LICENSE.md) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+The [MIT license](LICENSE) covers reusable code and configuration. See [content rights](CONTENT-LICENSE.md) and [third-party notices](THIRD-PARTY-NOTICES.md) before reusing the name, artwork, text, recordings or fonts.

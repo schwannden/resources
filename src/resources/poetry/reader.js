@@ -21,16 +21,27 @@ function enhanceReader() {
       behavior: Math.abs(howFar) > innerHeight * 1.8 ? 'instant' : effect,
     });
   };
-  const { BOOK, TW, base, path, anchors } = JSON.parse(id('reading-data').textContent);
+  const {
+    ui,
+    names,
+    gloss,
+    galleries,
+    scans: plates,
+    times,
+    skies: translatedSkies,
+    base,
+    path,
+    anchors,
+  } = JSON.parse(id('reading-data').textContent);
   const chinese = root.lang === 'zh-TW';
   function tr(k) {
-    return chinese ? TW.ui[k] || k : k;
+    return ui[k] ?? k;
   }
   function workTitle(k) {
-    return (chinese ? TW.names : BOOK.names)[k];
+    return names[k];
   }
   function editionTitle(k) {
-    return chinese ? TW.gallery[k] : BOOK.gal[k][0];
+    return galleries[k].title;
   }
   const reader = id('top');
   const theme =
@@ -44,47 +55,29 @@ function enhanceReader() {
       ref = header + (h - header) * 0.32;
     const playing = $('main .heard');
     const visible = playing?.getBoundingClientRect();
-    let node = null;
     if (
       following &&
       visible &&
       visible.bottom > header &&
       visible.top < (player.hidden ? h : player.getBoundingClientRect().top)
     ) {
-      return { node: playing, reference: visible.top, fraction: 0, verse: true };
+      return playing;
     }
-    if (!node) {
-      let distance = Infinity;
-      for (const el of all(
-        'main [data-i18n],main .vline,main .tools,main .primary summary,main .archive summary,main .skyline,main .trio,main .imprint,main .beats,main .beat-line,main .tracelink,main .featuretop,main .segments,main .eyebrow,main .lastlinks',
-      )) {
-        const r = el.getBoundingClientRect();
-        if (!r.height || r.bottom < header || r.top > h) continue;
-        const d = Math.max(0, ref - r.bottom, r.top - ref);
-        if (d < distance) {
-          distance = d;
-          node = el;
-        }
-        if (!d) break;
+    let node = null;
+    let distance = Infinity;
+    for (const el of all(
+      'main [data-i18n],main .vline,main .tools,main .primary summary,main .archive summary,main .skyline,main .trio,main .imprint,main .beats,main .beat-line,main .tracelink,main .featuretop,main .segments,main .eyebrow,main .lastlinks',
+    )) {
+      const r = el.getBoundingClientRect();
+      if (!r.height || r.bottom < header || r.top > h) continue;
+      const d = Math.max(0, ref - r.bottom, r.top - ref);
+      if (d < distance) {
+        distance = d;
+        node = el;
       }
+      if (!d) break;
     }
-    if (!node) return null;
-    const r = node.getBoundingClientRect(),
-      fraction = cap((ref - r.top) / Math.max(1, r.height), 0, 1);
-    return { node, reference: r.top + fraction * r.height, fraction };
-  }
-  function restoreReadingPosition(a) {
-    if (!a) return;
-    const r = a.node.getBoundingClientRect();
-    if (!r.height) return;
-    let target = a.reference;
-    if (a.verse) {
-      const top = bar() + 12,
-        bottom = (player.hidden ? innerHeight : player.getBoundingClientRect().top) - 16;
-      target = cap(target, top, Math.max(top, bottom - r.height));
-    }
-    const delta = r.top + r.height * a.fraction - target;
-    if (Math.abs(delta) > 0.75) window.scrollBy({ top: delta, behavior: 'instant' });
+    return node;
   }
   let messageTimer;
   function announce(text) {
@@ -379,7 +372,7 @@ function enhanceReader() {
     btn.classList.toggle('playing', active);
     pressed(btn, active);
     $('span', btn).textContent = tr(active ? 'Stop excerpt' : 'Listen in English');
-    const en = BOOK.gloss[btn.dataset.key][Number(btn.dataset.i)][1];
+    const en = gloss[btn.dataset.key][Number(btn.dataset.i)].lemma;
     label(
       btn,
       tr(active ? 'Stop this English reading' : 'Hear this passage in English') + ' · ' + en,
@@ -403,8 +396,7 @@ function enhanceReader() {
     if (audio && playerActive()) pauseMain();
     if (clip && (clipWanted || !clip.paused)) stopExercise(false);
     const { key, i } = btn.dataset;
-    const word = BOOK.gloss[key][i][1],
-      [start, end] = BOOK.samples[word];
+    const [start, end] = gloss[key][i].sample;
     const notice = id('excerpt-error');
     notice.hidden = true;
     const original = id('audio-' + key);
@@ -527,8 +519,8 @@ function enhanceReader() {
 
   function notes(key, idx) {
     stopExcerpt();
-    const entries = (chinese ? TW.gloss : BOOK.gloss)[key];
-    const verse = !!BOOK.times[key];
+    const entries = gloss[key];
+    const verse = !!times[key];
     id('gloss-title').textContent = workTitle(key);
     id('excerpt-error').hidden = true;
     wordResize?.disconnect();
@@ -544,8 +536,7 @@ function enhanceReader() {
     empty.value = '';
     empty.disabled = true;
     empty.selected = true;
-    entries.forEach(([n, w, meaning, context, action], i) => {
-      const en = BOOK.gloss[key][i][1];
+    entries.forEach(({ line: n, word: w, lemma: en, meaning, context, action, sample }, i) => {
       const row = noteChild(glossList, 'article', 'definition');
       row.tabIndex = -1;
       const meta = noteChild(row, 'div', 'word-meta');
@@ -590,7 +581,7 @@ function enhanceReader() {
         const quote = noteChild(row, 'blockquote', 'line-quote');
         quote.lang = 'en-GB';
         quote.hidden = true;
-        const words = BOOK.samples[en][2],
+        const words = sample[2],
           at = words.indexOf(en);
         quote.append(words.slice(0, at));
         noteChild(quote, 'mark', '', en);
@@ -700,7 +691,7 @@ function enhanceReader() {
     ];
     function setSky(n) {
       const j = cap(Number(n), 0, 5);
-      const [time, quote, comment, alt] = (chinese ? TW.skies : skies)[j];
+      const [time, quote, comment, alt] = (translatedSkies ?? skies)[j];
       id('skyslider').value = j;
       id('skyslider').style.setProperty('--pos', 20 * j + '%');
       id('skyslider').setAttribute(
@@ -770,8 +761,7 @@ function enhanceReader() {
   function changePage(n) {
     index = cap(n, 0, scans.length - 1);
     zoom = 1;
-    const { caption, zh, source: uri, src } = BOOK.meta[scans[index]],
-      desc = chinese ? zh : caption;
+    const { caption: desc, source: uri, src } = plates[scans[index]];
     id('count').textContent = index + 1 + ' / ' + scans.length;
     id('plate-prev').disabled = index === 0;
     id('plate-next').disabled = index === scans.length - 1;
@@ -794,7 +784,7 @@ function enhanceReader() {
   }
   function gallery(key, n) {
     group = key;
-    scans = BOOK.gal[key][1];
+    scans = galleries[key].scans;
     id('plate-title').textContent = editionTitle(key);
     show(desk);
     changePage(n);
@@ -1019,7 +1009,7 @@ function enhanceReader() {
       id('total').textContent = msToClock(Math.round(duration));
       describePlayback(t, duration);
     }
-    const current = BOOK.times[selected].filter((s) => t >= s).length - 1;
+    const current = times[selected].filter((s) => t >= s).length - 1;
     if (lastLine !== current || force) {
       clearLine();
       lastLine = current;
@@ -1040,15 +1030,7 @@ function enhanceReader() {
     return !!(audio && (audioLoading ? audioWanted : !audio.paused));
   }
   function syncButtons() {
-    const reader = audio?.dataset.reader;
-    id('voice-credit').textContent =
-      reader && reader !== 'Michael Maggs'
-        ? chinese
-          ? '英語 · ' + reader
-          : reader + ' · English'
-        : chinese
-          ? TW.passages.t226
-          : 'Michael Maggs · English';
+    id('voice-credit').textContent = audio?.dataset.credit ?? '';
     const playing = playerActive();
     all('[data-track]').forEach((b) => {
       const live = !!(playing && b.dataset.track === selected);
@@ -1244,26 +1226,7 @@ function enhanceReader() {
     }
   });
 
-  // The verse mode changes in place, independently of the interface locale.
-  function mode(value, save) {
-    if (!['en', 'zh', 'both'].includes(value)) return;
-    const position = save ? beforeSwitch() : null;
-    reader.dataset.mode = value;
-    for (const b of all('[data-mode] button[data-mode], .display-mode button'))
-      pressed(b, b.dataset.mode === value);
-    if (save) {
-      try {
-        localStorage.setItem('hopkins.reader.verse', value);
-      } catch {
-        /* Storage is optional. */
-      }
-      restoreReadingPosition(position);
-      document.fonts.ready.then(() => restoreReadingPosition(position));
-    }
-  }
-  for (const b of all('.display-mode button')) on(b, 'click', () => mode(b.dataset.mode, true));
   try {
-    mode(localStorage.getItem('hopkins.reader.verse') || 'both', false);
     const rate = localStorage.getItem('hopkins.reader.speed');
     if (all('#speed option').some((o) => o.value === rate)) id('speed').value = rate;
   } catch {
@@ -1277,25 +1240,23 @@ function enhanceReader() {
     }
   });
   on(id('reset'), 'click', () => {
-    mode('both', true);
     id('speed').value = '1';
     id('speed').dispatchEvent(new Event('change'));
   });
   setFollow(true);
   syncButtons();
   if (id('mark-beats')) marking($('.metre').classList.contains('marked'));
-  // Preserve the passage across a real page navigation without overriding an explicit URL choice.
+  // The shared switch handles navigation. This reader remembers the visible passage.
   const lang = id('language');
   const storageKey = 'hopkins.reader.position';
   on(lang, 'click', (event) => {
     if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
-    const a = beforeSwitch();
-    lang.hash = location.hash;
+    const passage = beforeSwitch();
     try {
       sessionStorage.removeItem(storageKey);
-      if (!a) return;
+      if (!passage) return;
       const el =
-        a.node.closest('[data-i18n],[data-line],[id]') || a.node.querySelector('[data-i18n]');
+        passage.closest('[data-i18n],[data-line],[id]') || passage.querySelector('[data-i18n]');
       if (!el) return;
       const field = ['data-line', 'data-i18n', 'id'].find((k) => el.hasAttribute(k));
       sessionStorage.setItem(

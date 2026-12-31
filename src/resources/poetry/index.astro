@@ -1,13 +1,8 @@
 ---
-import type { Locale } from './routes';
+import type { ResourceProps as Props } from '../../lib/resource-pages';
 import { render } from './render';
 import styles from './reader.css?url';
-interface Props {
-  locale: Locale;
-  path: string;
-}
-const { locale, path } = Astro.props;
-const { html, data, view } = render(locale, path);
+const { html, data, view } = render(Astro.props);
 ---
 
 <link rel="stylesheet" href={styles} />
@@ -41,7 +36,6 @@ const { html, data, view } = render(locale, path);
       :is(
         .listen,
         .sample,
-        .display-mode,
         .shape-tools,
         .utilities > :not(#language),
         .desktop-nav,

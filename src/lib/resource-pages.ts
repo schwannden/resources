@@ -7,6 +7,7 @@ import {
   type CatalogResource,
 } from './catalog';
 import { messages } from './messages';
+import { localeSwitchLink, type LocaleSwitchLink } from './navigation';
 import { defaultOgImage } from './og-image';
 import { getCoverImage, loadCatalog } from './registry';
 import { buildSeo, pageTitle, type Seo } from './seo';
@@ -23,6 +24,25 @@ export interface ResourceSubnavItem {
   label: string;
   href: string;
   current: boolean;
+}
+
+/** Build-time props shared by every app, including full-page readers. */
+export interface ResourceProps {
+  locale: Locale;
+  path: string;
+  title: string;
+  homeHref: string;
+  language: LocaleSwitchLink;
+}
+
+export function resourceProps(page: ResolvedResourcePage): ResourceProps {
+  return {
+    locale: page.locale,
+    path: page.relativePath,
+    title: page.title,
+    homeHref: localizePath(page.locale, ''),
+    language: localeSwitchLink(page.seo, page.locale),
+  };
 }
 
 export interface ResolvedResourcePage {
@@ -91,7 +111,7 @@ export async function resolveResourcePage(
   const rootMeta = resource.manifest.locales[locale];
   if (!rootMeta) throw new Error(`Resource "${resourceId}" has no "${locale}" root content.`);
   const rootHref = localizePath(locale, resource.id);
-  const nestedPages = resource.routes.filter((route) => route.locales[locale]);
+  const nestedPages = resource.routes;
 
   const subnav: ResourceSubnavItem[] = [
     {
@@ -143,14 +163,12 @@ export async function resolveResourcePage(
   };
 }
 
-export async function resourceStaticPaths(
-  resourceId: string,
-  locale: Locale,
-): Promise<Array<{ params: { subpath: string } }>> {
+export async function resourceStaticPaths(resourceId: string) {
   const catalog = await loadCatalog();
   const resource = getResource(catalog, resourceId);
-  if (!resource || !resource.manifest.locales[locale]) return [];
-  return resource.routes
-    .filter((route) => route.locales[locale])
-    .map((route) => ({ params: { subpath: route.path } }));
+  if (!resource) throw new Error(`Unknown resource "${resourceId}".`);
+  // An undefined rest parameter renders the root of the same isolated app.
+  return [undefined, ...resource.routes.map((route) => route.path)].map((subpath) => ({
+    params: { subpath },
+  }));
 }

@@ -1,153 +1,154 @@
 # Adding a resource
 
-A resource is a folder under `src/resources/`. The site discovers resource folders automatically; there is no central list to edit. A published folder contributes localized pages, cards, navigation, metadata, sitemap URLs, and (when thresholds are met) search and facet entries.
+One folder under `src/resources/` owns an app, illustrated essay or widget. Astro discovers it from `resource.yaml` and builds a Traditional Chinese and an English page for each route. The directory, card, metadata, navigation, search and sitemap use that same manifest.
 
-## Host existing HTML or native markup
+## Start with an HTML file
 
-For a self-contained HTML widget, copy the [Word Counter example](../test/fixtures/html-widget/resources/word-counter/) into `src/resources/`. Rename the folder and match its ID in the manifest. The site builds the page around the widget, so the widget needs no separate build or React dependency.
+After [setup](development.md), run this command from the repository root with an HTML file you can distribute.
 
-```text
-src/resources/<id>/
-  resource.yaml
-  index.astro
-  widget.html
+```sh
+npm run new:resource -- moon-phases ./moon-phases.html
 ```
 
-1. In `resource.yaml`, set `type: widget` or `application` and choose `embedded` or `standalone` for the layout. Supply a title and description in each supported language.
-2. Put the existing markup, CSS and JavaScript in `widget.html`. If you have fragments rather than a full document, wrap them in a small HTML document with inline styles and scripts. Avoid external dependencies and network requests.
-3. In `index.astro`, import the file as text and pass it to a sandboxed iframe. Do not inject it into the parent document.
+Omit the filename for a working bilingual [Word Counter](../test/fixtures/html-widget/resources/word-counter/). The command refuses to overwrite an existing folder. For an existing resource, edit its files in place to keep published links working.
+
+```text
+src/resources/moon-phases/
+  resource.yaml    # name, descriptions and publication status
+  index.astro      # connects the HTML file to the directory
+  widget.html      # your HTML, CSS and JavaScript
+```
+
+The starter copies the source unchanged into a **draft**. Read the file before running it. Remove duplicate language controls, analytics, private links, secrets and unneeded network dependencies. Compare both editions with the original, including controls, captions, diagrams, state changes and mobile interactions.
+
+### Translate the HTML
+
+Choose the approach that fits the original.
+
+**One file with translated markup.** Mark each pair with `data-locale`. Leave shared art and logic outside these elements. The build keeps only the selected fragments. Repeat this for accessible labels, tooltips and captions. Put a translated label around a shared input to preserve a single ID.
+
+```html
+<label for="day">
+  <span data-locale="zh-TW">月齡</span>
+  <span data-locale="en">Moon age</span>
+</label>
+<input id="day" type="range" min="0" max="29" />
+```
+
+**One file with a translation function.** Add `data-resource-locale` to `<html>` and read `document.documentElement.lang` in the script. Use it for the initial render, subsequent interactions and number or date formatting. Translate any static UI as well. This marker declares support for both languages. It does not translate text automatically.
+
+```html
+<!doctype html>
+<html data-resource-locale>
+  <body>
+    <button id="play" type="button"></button>
+    <script>
+      const locale = document.documentElement.lang;
+      document.querySelector('#play').textContent = locale === 'zh-TW' ? '播放' : 'Play';
+    </script>
+  </body>
+</html>
+```
+
+**Two complete documents.** Give each file its own `<html lang="zh-TW">` or `<html lang="en">`. Select the corresponding import in `index.astro`.
 
 ```astro
 ---
-import widgetHtml from './widget.html?raw';
+import HtmlWidget from '@/components/HtmlWidget.astro';
+import type { ResourceProps as Props } from '@/lib/resource-pages';
+import chinese from './zh-TW.html?raw';
+import english from './en.html?raw';
+
+const { title, locale } = Astro.props;
+const html = locale === 'zh-TW' ? chinese : english;
 ---
 
-<iframe title="My widget" sandbox="allow-scripts" srcdoc={widgetHtml}></iframe>
+<HtmlWidget {title} {locale} {html} />
 ```
 
-`sandbox="allow-scripts"` lets the widget run its own scripts in an opaque origin. Give the frame a descriptive title, label inputs and announce results. The example passes its height to the parent, which checks the message source and bounds the value. For a native control that shares the site’s styling, put reviewed HTML, CSS and JavaScript directly in `index.astro`.
+[HtmlWidget](../src/components/HtmlWidget.astro) sets the frame title and document language. It rejects an unmarked file with a mismatched language or an incomplete set of language markers. It cannot judge translation quality. The sandbox allows scripts, gives the frame an opaque origin and restricts navigation. A bounded resize message keeps it usable on narrow screens. The frame cannot use the parent’s storage. Review scripts and network access before publishing. For indexable prose, app storage or navigation between pages, use native Astro.
 
-## Folder layout
-
-```text
-src/resources/<id>/
-  resource.yaml          required manifest
-  index.astro            required to publish; receives locale and path props
-  routes.ts              optional nested pages (named export `pages`)
-  assets/                optional files referenced by ./assets/... in the manifest
-public/assets/<id>/      optional static media served as-is (for example audio or images)
-```
-
-The folder name `<id>` must be lowercase kebab-case (`a-z`, `0-9`, single hyphens) and match `id` in `resource.yaml`. The site reserves `en`, `tags`, `categories`, `search`, `assets`, `404`, `sitemap`, `robots`, `pagefind`, `_astro` and `index`.
-
-## `resource.yaml`
+## Configure the manifest
 
 ```yaml
 schema_version: 1
-id: my-resource
-type: document # application | widget | collection | document | external | download
-layout: standalone # embedded | standalone | immersive
-status: published # draft | published
-category: literature # optional, lowercase kebab-case
-tags: [poetry, notes] # optional, up to 12 unique lowercase kebab-case tags
-cover: ./assets/cover.webp # optional, must live under ./assets/
+id: moon-phases
+type: widget
+layout: embedded
+status: draft
+category: science
+tags: [interactive]
 locales:
   zh-TW:
-    title: 我的資源
-    description: 一段簡短的繁體中文描述。
+    title: 月相變化
+    description: 拖動滑桿，觀察一個月裡月亮的盈虧。
   en:
-    title: My Resource
-    description: A short English description.
+    title: Moon phases
+    description: Move the slider to see the Moon wax and wane over a month.
 ```
 
-Rules:
+- Use lowercase letters, digits and single hyphens. Match `id` to the folder. [The schema](../src/lib/manifest.ts) lists reserved routes and rejects unknown fields.
+- Choose `application`, `widget`, `collection`, `document`, `external` or `download`. Link to external destinations with real HTTPS anchors. Give downloads a descriptive landing page.
+- A draft needs at least one complete translation. Publishing requires **both** `zh-TW` and `en` titles and descriptions, including every nested page. Titles allow 120 characters and descriptions 400.
+- Category and tags are optional. Use up to 12 unique tag keys. Add both labels for new keys in [taxonomy.ts](../src/lib/taxonomy.ts). A missing label fails the build.
+- An optional `cover: ./assets/cover.webp` points to a local WebP, PNG, JPEG, AVIF or SVG under the resource folder. Astro processes published covers. Prefer artwork without text so both cards can share it.
+- Keep unprocessed media in `public/assets/moon-phases/` and use paths like `/assets/moon-phases/clip.mp3`. Record source links, attribution and distribution rights.
+- A draft has no pages, cards, search results or sitemap entries. The build removes its namespaced public media. **Files pushed to a public branch are public**, including drafts.
 
-- Unknown fields are rejected. `schema_version` must be `1`.
-- At least one locale (`zh-TW` or `en`) must have both a non-empty `title` (up to 120 characters) and `description` (up to 400 characters). A resource may ship in one locale only.
-- `cover`, when present, is a path relative to the resource folder under `./assets/` with a `.webp`, `.png`, `.jpg`, `.jpeg`, `.avif` or `.svg` extension. The file must exist for a published resource and is processed by Astro into the build.
-- A `draft` resource is validated for folder name, id, reserved segments and `routes.ts` shape, but gets no routes, cards, metadata, sitemap entries, cover image or search entries. Its folder under `public/assets/<id>/` is also deleted from the build output. Remove the draft status when the resource is ready.
+## Write a native Astro page
 
-## `index.astro`
+For an embedded tool or standalone essay, return the content below the site’s heading. Use `embedded` for a compact control and `standalone` for a wider column with an optional cover. Both include navigation and the shared language link. Keep CSS local. Use an Astro script for small interactions or a [React island](../test/fixtures/discovery/resources/aurora-widget/) for stateful controls. Pass the selected locale into the island.
 
-The entry component is rendered by the framework for every published page of the resource. It receives:
+```astro
+---
+import type { ResourceProps as Props } from '@/lib/resource-pages';
+const { locale } = Astro.props;
+---
 
-```ts
-interface Props {
-  locale: 'zh-TW' | 'en';
-  path: string; // '' for the resource root, or e.g. 'hopkins/the-windhover'
-}
+<p>{locale === 'zh-TW' ? '從新月開始。' : 'Begin with the new moon.'}</p>
 ```
 
-`path` is relative to the resource root, has no leading or trailing slash, and matches either the root (`''`) or a nested `path` declared in `routes.ts`. The component renders the same markup for every page unless it branches on `path`.
+For an `immersive` app, the shared layout supplies the document, head, metadata and language preference. The app owns its styles, heading, main landmark, keyboard navigation and links. [Stage Note](../test/fixtures/discovery/resources/stage-note/) and [Poetry](../src/resources/poetry/) illustrate this pattern.
 
-### Layouts
+```astro
+---
+import type { ResourceProps as Props } from '@/lib/resource-pages';
+const { locale, title, homeHref, language } = Astro.props;
+---
 
-- **`embedded`**: rendered inside the editorial layout with the site header, footer, breadcrumbs, an `h1`, description, tags and content width suited to an embedded tool or widget. No cover figure is shown.
-- **`standalone`**: rendered inside the editorial layout like `embedded`, with a wider reading column. If the manifest declares a cover, the cover is shown above the content.
-- **`immersive`**: rendered inside a bare document layout. The site adds only the document head (title, description, canonical, alternates, Open Graph, Twitter, JSON-LD) and `html[lang]`. It adds no site header, footer, breadcrumbs, `h1`, wrapper around `main`, global CSS or Tailwind reset. The component owns its `<main>`, `<h1>`, navigation and return link, styles, and scripts. For example, an immersive component returns to the directory with its own link to `/` (Chinese) or `/en/` (English).
+<a href="#main">{locale === 'zh-TW' ? '跳至內容' : 'Skip to content'}</a>
+<nav aria-label={locale === 'zh-TW' ? '主要導覽' : 'Primary'}>
+  <a href={homeHref}>{locale === 'zh-TW' ? '返回目錄' : 'Back to directory'}</a>
+  <a data-locale-switch href={language.href} lang={language.lang} hreflang={language.hreflang}>
+    {language.label}
+  </a>
+</nav>
+<main id="main" tabindex="-1">
+  <h1>{title}</h1>
+</main>
+```
 
-Generic site styles are scoped under `.site-root` and Tailwind utilities are only generated from the generic layout and component folders, so immersive component styles and scripts must remain self-contained. Keep resource-owned CSS and scripts inside the resource folder.
+[ResourceProps](../src/lib/resource-pages.ts) also supplies `path`, either `''` for the root or the relative path of the current page. Use `localizePath(locale, 'moon-phases/guide')` from `@/lib/urls` to build internal links. Keep fragment IDs identical across translations. Use one language per page, except where the subject calls for original words, credits or media. Set `lang` on quoted text and recordings where appropriate.
 
-## Nested pages with `routes.ts`
+## Add nested pages
 
-Add `routes.ts` next to `index.astro` to declare nested pages under the resource:
+An optional `routes.ts` alongside `index.astro` declares unique slash-separated paths. Omit leading and trailing slashes. The root is already included. Render the correct content for each `path` in the entry component. See [Field Notes](../test/fixtures/discovery/resources/field-notes/).
 
 ```ts
 export const pages = [
   {
-    path: 'chapters/first-light',
+    path: 'guide',
     locales: {
-      'zh-TW': { title: '第一道晨光', description: '從一行詩的停頓開始。' },
-      en: { title: 'First Light', description: 'Beginning with a pause in a line.' },
+      'zh-TW': { title: '觀察指南', description: '找出適合觀察月亮的時間。' },
+      en: { title: 'Viewing guide', description: 'Find a good time to look for the Moon.' },
     },
   },
-] satisfies Array<{
-  path: string;
-  locales: Partial<Record<'zh-TW' | 'en', { title: string; description: string }>>;
-}>;
+];
 ```
 
-- Export `pages` as a named export. There is no default export.
-- `path` is relative to the resource root, must have at least one segment, uses slash-separated lowercase kebab-case segments, and must not repeat within the array. The resource root itself is represented by `index.astro` and must not be listed.
-- Each page may list one or both locales. A locale listed in `routes.ts` must also exist in the manifest's `locales`. Pages only generate routes for the locales they declare, so missing translations become 404s rather than empty pages.
-- The entry component receives the matching `path` for nested pages. The framework generates breadcrumbs, sub-navigation, canonical URLs, alternates and sitemap entries from the root and `pages` metadata.
+## Verify and release
 
-## Static media and draft exclusion
-
-- Files referenced by a manifest `cover` live under `src/resources/<id>/assets/`. They are imported only for published resources and processed by Astro.
-- Large or unprocessed static files (audio, scans, downloads) belong under `public/assets/<id>/` and are linked by absolute URL, for example `/assets/my-resource/clip.mp3`. Files for drafts in this directory are removed at the end of the build.
-- Never place resource files directly in `public/` outside `public/assets/<id>/`, and do not reference vault or private paths.
-
-## Catalog behavior
-
-The catalog is built per locale from published resources:
-
-- **Home**: zero resources shows an empty state; one resource is featured; two or more render a grid.
-- **Search**: `/search/` and `/en/search/` are generated only when that locale has at least three published resources. Search is a React island that filters title, description, type, category and tags, and is server-rendered so all resources are listed without JavaScript. Search pages are `noindex` and excluded from the sitemap.
-- **Categories and tags**: index and facet pages appear only when at least two published resources in that locale share the category or tag. Each facet page lists the matching resources. Facet pages appear in the sitemap.
-- **Labels**: category, tag and type labels live in `src/lib/taxonomy.ts`. Add a curated bilingual label there for a new key; without one, English falls back to title-cased words and Chinese uses the raw key.
-- **Navigation**: header and footer links are derived from the same locale catalog, so search, categories and tags links appear only when their routes exist.
-- **Locales**: Chinese (`zh-TW`) is the default and lives at `/`; English lives under `/en/`. Each localized page declares self-referential and reciprocal `hreflang` alternates plus `x-default` when a Chinese page exists. The language switch links to the translated page when one exists, otherwise to the other locale's home page.
-
-## Analytics
-
-Analytics is off by default. A build emits the consent notice and loader only when `NEXT_PUBLIC_GA_ID` contains a valid GA4 measurement id (`G-...`). When enabled, nothing loads until the visitor accepts; Global Privacy Control and Do Not Track suppress the banner and loader; `page_location` and `page_referrer` are reduced to origin and pathname so queries, search terms and fragments are never sent. Do not add tracking tags to a resource.
-
-## Build and test commands
-
-The fixture builds exercise discovery, draft exclusion, nested routes, missing translations, invalid slugs and the GA opt-in path without adding production entries:
-
-```sh
-npm run dev                  # local development server
-npm run build                # static production build into dist/
-npm run preview              # serve dist/ with trailing-slash redirects and 404 status
-npm run test                 # Vitest unit and integration tests (including fixture builds)
-npm run test:e2e             # build, check dist/ and run Playwright desktop/mobile
-npm run build:fixtures       # build discovery, GA and HTML widget fixtures into .local/fixtures/
-npm run test:e2e:fixtures    # build fixtures and run Playwright fixture tests
-npm run validate             # lint, format check, typecheck, tests and browser tests
-```
-
-Fixture resources live in `test/fixtures/discovery/resources`, `test/fixtures/empty/resources`, `test/fixtures/invalid-slug/resources` and `test/fixtures/html-widget/resources`. The isolated HTML widget fixture uses an empty public directory, so it has no Poetry or other production assets; its build is written to `.local/fixtures/html-widget/dist` and served on port `4324` for its Playwright tests. Tests for generic framework behavior live in `test/` and `e2e/site/`; fixture browser tests live in `e2e/fixtures/`. Resource source, styles, scripts and resource-specific tests are part of the same ESLint, Prettier and strict TypeScript checks; only literal content data under `src/resources/<id>/content/` and third-party assets under `public/assets/<id>/` are excluded from formatting.
-
-Build inputs used by CI and the fixture scripts: `NEXT_PUBLIC_GA_ID` (optional GA4 opt-in), plus `RESOURCES_DIR`, `ASTRO_PUBLIC_DIR` and `ASTRO_OUT_DIR` for alternate source/output trees. Normal builds use `src/resources`, `public` and `dist`.
+1. Replace starter copy and set `status: published` in your local branch. Restart the dev server after adding files or changing route discovery. Check `/moon-phases/` and `/en/moon-phases/`.
+2. Run `npm run test:resources -- --grep moon-phases`. Inspect the mobile and desktop captures under `test-results/resources/moon-phases/`. Check the main interaction, empty states, keyboard controls and translated content in each language. Add a Playwright regression for the behavior unique to this app.
+3. Run `npm run format` and `npm run validate`. See [testing](testing.md) for checks and fixture builds. Keep a partial translation in draft.
+4. Review the diff for rights, local paths and sensitive data. Open a pull request. A checked merge to `main` starts the [release workflow](publishing.md).

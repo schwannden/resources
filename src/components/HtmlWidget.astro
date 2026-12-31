@@ -1,0 +1,29 @@
+---
+import { widgetDocument, type WidgetProps as Props } from '../lib/widget-document';
+
+const documentHtml = widgetDocument(Astro.props);
+---
+
+<iframe
+  class="html-widget"
+  title={Astro.props.title}
+  sandbox="allow-scripts"
+  srcdoc={documentHtml}
+></iframe>
+
+<script>
+  // Sandboxed frames have opaque origins. Match the sending window, never a supplied ID.
+  window.addEventListener('message', (event) => {
+    if (event.data?.type !== 'resources:height') return;
+    const height: unknown = event.data.height;
+    if (typeof height !== 'number' || !Number.isFinite(height)) return;
+    for (const frame of document.querySelectorAll<HTMLIFrameElement>('iframe.html-widget')) {
+      if (event.source !== frame.contentWindow) continue;
+      const clamped = Math.max(160, Math.min(1600, Math.ceil(height)));
+      frame.style.height = `${clamped + frame.offsetHeight - frame.clientHeight}px`;
+    }
+  });
+  for (const frame of document.querySelectorAll<HTMLIFrameElement>('iframe.html-widget')) {
+    frame.contentWindow?.postMessage({ type: 'resources:request-height' }, '*');
+  }
+</script>

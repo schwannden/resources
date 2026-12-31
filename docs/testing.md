@@ -1,65 +1,37 @@
 # Testing
 
-Run `npm run validate` after [setup](development.md). It stops at the first failure and covers linting, formatting, strict types, unit and integration tests, one production build, output checks and browser tests on desktop and mobile. CI installs Chromium when Playwright is present and runs the same command before the publishing workflow inspects the output.
+After [setup](development.md), run `npm run validate`. CI runs the same command. It stops at the first failure and covers linting, formatting, strict types, unit and integration tests, one production build, static output inspection and desktop and mobile browser tests.
 
-| Command                     | Purpose                                                   |
-| --------------------------- | --------------------------------------------------------- |
-| `npm run lint`              | ESLint over source, tests and configuration               |
-| `npm run format:check`      | Read-only Prettier check                                  |
-| `npm run typecheck`         | `astro check` and strict TypeScript                       |
-| `npm test`                  | Vitest unit and integration tests under `test/`           |
-| `npm run build`             | One Astro production build into `dist/`                   |
-| `npm run check:dist`        | Inspection of the built `dist/` output                    |
-| `npm run test:e2e`          | Build, `check:dist` and Playwright against the built site |
-| `npm run build:fixtures`    | Three fixture builds into `.local/fixtures/`              |
-| `npm run test:e2e:fixtures` | Fixture build and Playwright fixture tests                |
+## Verify one app
 
-## Output checks
+```sh
+npm run test:resources -- --grep poetry
+```
 
-`scripts/check-dist.mjs` runs as part of `npm run test:e2e` and fails the build on:
+Replace `poetry` with a published ID, or omit `-- --grep poetry` to run every app. This command builds the site, runs `check:dist` and captures both editions under `test-results/resources/<id>/`. Inspect the screenshots and exercise the changed interaction. Clear the previous preview server first. A draft has no production URL.
 
-- missing `index.html`, `404.html`, `sitemap.xml` or `robots.txt`;
-- more than 20,000 files, any file over 25 MiB, hidden build files, source maps, TypeScript files or unexpected top-level directories;
-- test fixture names or content leaking into production output;
-- analytics code in a build without `NEXT_PUBLIC_GA_ID`, or missing consent markup or loader in an opted-in build;
-- HTML without a `title`, meta description or `h1`, duplicate content titles, invalid `html lang` values, or search pages without `noindex`;
-- non-canonical or duplicate canonical URLs, missing reciprocal `hreflang` alternates, missing Open Graph or Twitter tags, invalid JSON-LD or broken local links and asset references;
-- 404 pages with a canonical URL or without `noindex`;
-- sitemap duplicates, non-absolute or missing URLs, missing language alternates, search or error pages in the sitemap, or indexable pages missing from the sitemap; and a `robots.txt` without the absolute sitemap URL;
-- unscoped global CSS selectors that could leak into immersive resources;
-- missing published resource pages or sitemap entries, or immersive pages containing generic site chrome or generic site CSS.
+[The shared Playwright journey](../e2e/site/resources.spec.ts) discovers manifests, opens the localized directory card, changes language in the app, checks browser Back, reloads, and follows the return link. [Language tests](../e2e/site/language.spec.ts) also cover new tabs, blocked storage, queries, fragments and missing pages.
 
-## Vitest
+Add a focused test for behavior unique to an app. Render both locales. Check the visible result and accessible name after an interaction. For a migration, compare those states with the original. Inspect text in embedded frames, captions and illustrations. Metadata checks alone cannot verify a translation.
 
-`npm test` runs `test/**/*.test.ts` in Node. Fixtures under `test/fixtures/discovery` and `test/fixtures/invalid-slug` exercise resource discovery, draft exclusion, localized pages, conditional search and facet routes, and invalid manifest failures. The suite also covers shared library behavior such as metadata, feeds and catalog validation. Test files and helpers live under `test/`.
+## Automated checks
 
-## Playwright
-
-Playwright covers desktop Chrome (`1280×900`) and Pixel 7 projects.
-
-- Production tests in `e2e/` run against the local preview server (`scripts/preview.mjs`), which serves the built `dist/` at `http://127.0.0.1:4321`. `npm run test:e2e` builds and runs `check:dist` first. Failure screenshots and traces are written under ignored `test-results/production/`.
-- Fixture tests in `e2e/fixtures/` use the discovery fixture on port `4322`, the same catalog with a test GA measurement ID on port `4323` and an independent single-file HTML widget on port `4324`. The widget tests check the English-only route, sandboxed interaction, sitemap and isolation from other apps. Failure output goes under ignored `test-results/fixtures/`.
+- `npm test` runs Vitest, including isolated Astro builds. Tests cover valid and incomplete manifests, nested pages, drafts, discovery, invalid slugs, conditional search and tags, metadata, feeds, the starter command and HTML localization.
+- `npm run check:dist` checks required files, asset size and count, public output hygiene, local links, analytics, headings and metadata. It verifies reciprocal alternate links, `x-default`, working language switch targets, embedded document language, sitemap coverage and canonical URLs. It rejects generic CSS or site chrome on immersive resources. Search stays `noindex`. The real 404 has no canonical.
+- `npm run test:e2e` builds and checks the site, then runs Chromium at desktop size and with Pixel 7 emulation. The Poetry suite checks every published poem and glossary link, one language per numbered line, English recordings in both editions, seeking, scroll following, source links, accessibility and static reading. Failure screenshots and traces go to `test-results/production/`.
+- `npm run test:e2e:fixtures` tests the multi-app catalog on port 4322, the consent fixture on 4323 and the isolated HTML widget on 4324. These cover thresholds, nested routes, standalone and immersive apps, React and sandboxed scripts in both languages. Failure evidence goes to `test-results/fixtures/`.
 
 ## Release verification
 
-The reusable publishing workflow runs `npm ci`, installs Chromium when Playwright is present, runs `npm run validate`, and checks the staged artifact locally with Wrangler. It verifies `/_release.json`, the homepage hash, the primary asset, a missing path returning `404`, and every entry in [checks.json](../checks.json):
+The [publishing workflow](publishing.md) validates the source and checks the staged and live site. It verifies the release marker, homepage and primary asset digests, a genuinely missing URL and every route in [checks.json](../checks.json).
 
-| Path                                | Status | MIME              |
-| ----------------------------------- | ------ | ----------------- |
-| `/`                                 | 200    | `text/html`       |
-| `/en/`                              | 200    | `text/html`       |
-| `/poetry/`                          | 200    | `text/html`       |
-| `/en/poetry/`                       | 200    | `text/html`       |
-| `/poetry/hopkins/the-windhover/`    | 200    | `text/html`       |
-| `/en/poetry/hopkins/the-windhover/` | 200    | `text/html`       |
-| `/assets/poetry/windhover.mp3`      | 200    | `audio/mpeg`      |
-| `/robots.txt`                       | 200    | `text/plain`      |
-| `/sitemap.xml`                      | 200    | `application/xml` |
+| Path                                                                  | Status | MIME              |
+| --------------------------------------------------------------------- | ------ | ----------------- |
+| `/`, `/en/`                                                           | 200    | `text/html`       |
+| `/poetry/`, `/en/poetry/`                                             | 200    | `text/html`       |
+| `/poetry/hopkins/the-windhover/`, `/en/poetry/hopkins/the-windhover/` | 200    | `text/html`       |
+| `/assets/poetry/windhover.mp3`                                        | 200    | `audio/mpeg`      |
+| `/robots.txt`                                                         | 200    | `text/plain`      |
+| `/sitemap.xml`                                                        | 200    | `application/xml` |
 
-After promotion, the same checks and HTTPS verification run against the production hostname. The assertions are intentionally limited to status, content type, body presence and redirect location; any change to routes or required assets must update `checks.json` in the same pull request.
-
-## Known gaps
-
-- Browser tests run against local servers and do not assert live HTTPS, DNS or Cloudflare binding behavior; the release workflow verifies those in production.
-- Automated tests cover DOM semantics and keyboard behavior, not real screen-reader output, contrast measurement or physical devices.
-- GA4 is deferred. No production measurement ID is configured, and production analytics collection is not part of the current test matrix.
+Keep these probes aligned with changes to required paths and assets. Verify the live app after a release. Local tests cannot verify DNS, HTTPS, real devices, screen-reader output or translation quality. Analytics is off in production.

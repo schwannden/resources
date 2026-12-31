@@ -43,23 +43,21 @@ const TYPE_LABELS: Record<ResourceManifest['type'], LocalizedLabel> = {
   download: { 'zh-TW': '下載', en: 'Download' },
 };
 
-/** Fallback for keys without a curated label: never invent a translation. */
-function fallbackLabel(key: string, locale: Locale): string {
-  if (locale === 'en') {
-    return key
-      .split('-')
-      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-      .join(' ');
+function labelFor(labels: Record<string, LocalizedLabel>, key: string, locale: Locale): string {
+  if (!Object.hasOwn(labels, key)) {
+    throw new Error(
+      `Add zh-TW and en labels for "${key}" in src/lib/taxonomy.ts before publishing.`,
+    );
   }
-  return key;
+  return labels[key]![locale];
 }
 
 export function categoryLabel(key: string, locale: Locale): string {
-  return CATEGORY_LABELS[key]?.[locale] ?? fallbackLabel(key, locale);
+  return labelFor(CATEGORY_LABELS, key, locale);
 }
 
 export function tagLabel(key: string, locale: Locale): string {
-  return TAG_LABELS[key]?.[locale] ?? fallbackLabel(key, locale);
+  return labelFor(TAG_LABELS, key, locale);
 }
 
 export function typeLabel(type: ResourceManifest['type'], locale: Locale): string {

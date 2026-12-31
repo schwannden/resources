@@ -15,21 +15,21 @@ const approvedIntros = {
 
 describe('shared site identity', () => {
   it('presents a generic bilingual catalog of apps and widgets', () => {
-    expect(SITE_NAME).toEqual({ 'zh-TW': '資源庫', en: 'Resources' });
+    expect(SITE_NAME).toEqual({ 'zh-TW': '行間', en: 'Between the Lines' });
     expect(SITE_TAGLINE).toEqual({ 'zh-TW': '網頁應用與小工具', en: 'Apps & widgets' });
     expect(SITE_INTRO).toEqual({
-      'zh-TW': '這裡收錄我做的網頁應用和 HTML 小工具。挑一個，打開就能用。',
-      en: 'Explore the small web apps and HTML widgets I build. Open any of them right in your browser.',
+      'zh-TW': '我把想法做成互動網頁，從圖解、文章到小工具，都收在這裡。',
+      en: 'I share ideas through interactive essays, illustrations and small web apps. Pick one to explore.',
     });
     expect(messages['zh-TW']).toMatchObject({
-      homeTitle: '資源庫 · Schwannden 的網頁應用與小工具',
+      homeTitle: '行間 · Schwannden 的網頁應用與小工具',
       homeEyebrow: 'Schwannden',
-      siteOgAlt: '資源庫 · 網頁應用與小工具',
+      siteOgAlt: '行間 · 網頁應用與小工具',
     });
     expect(messages.en).toMatchObject({
-      homeTitle: 'Resources · Schwannden’s apps and widgets',
+      homeTitle: 'Between the Lines · Schwannden’s apps and widgets',
       homeEyebrow: 'Schwannden',
-      siteOgAlt: 'Resources · Apps & widgets',
+      siteOgAlt: 'Between the Lines · Apps & widgets',
     });
   });
 });

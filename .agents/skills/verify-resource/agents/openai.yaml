@@ -1,0 +1,3 @@
+interface:
+  display_name: 'Verify a resource'
+  short_description: 'Check language switching, app behavior and release readiness'

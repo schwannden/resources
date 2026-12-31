@@ -1,0 +1,72 @@
+name: Schwannden Resources checks and publishing
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      worker:
+        description: Type schwannden-resources to restore this site
+        required: true
+        type: string
+      deployment:
+        description: Currently serving deployment ID
+        required: true
+        type: string
+      version:
+        description: Previously verified Worker version ID
+        required: true
+        type: string
+      run:
+        description: Successful main run ID containing its verification receipt
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: schwannden-resources-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    uses: schwannden/publishing-workflows/.github/workflows/validate.yml@16d2f184e40d6f22f7f417ca4b5e8a2b0b1b99a9
+    with:
+      worker: schwannden-resources
+      hostname: resources.schwannden.com
+      profile: astro
+      directory: '.'
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: schwannden/publishing-workflows/.github/workflows/deploy.yml@16d2f184e40d6f22f7f417ca4b5e8a2b0b1b99a9
+    with:
+      worker: schwannden-resources
+      hostname: resources.schwannden.com
+      profile: astro
+      directory: '.'
+    secrets:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+  rollback:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      actions: read
+    uses: schwannden/publishing-workflows/.github/workflows/rollback.yml@16d2f184e40d6f22f7f417ca4b5e8a2b0b1b99a9
+    with:
+      worker: schwannden-resources
+      hostname: resources.schwannden.com
+      profile: astro
+      directory: '.'
+      confirm-worker: ${{ inputs.worker }}
+      expected-deployment: ${{ inputs.deployment }}
+      version: ${{ inputs.version }}
+      verified-run: ${{ inputs.run }}
+    secrets:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

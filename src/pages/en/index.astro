@@ -1,0 +1,8 @@
+---
+import HomeView from '../../components/HomeView.astro';
+import { loadCatalog } from '../../lib/registry';
+
+const catalog = await loadCatalog();
+---
+
+<HomeView catalog={catalog} locale="en" />

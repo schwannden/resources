@@ -1,0 +1,341 @@
+{
+  "groups": {
+    "grandeur": [
+      "God’s Grandeur · 1918",
+      [
+        "pg26",
+        "pg107",
+        "pg108"
+      ]
+    ],
+    "windhover": [
+      "The Windhover · 1918",
+      [
+        "pg29",
+        "pg109"
+      ]
+    ],
+    "carrion": [
+      "(Carrion Comfort) · 1918",
+      [
+        "pg62",
+        "pg63",
+        "pg116"
+      ]
+    ],
+    "preface": [
+      "Author’s Preface · 1918",
+      [
+        "pg1",
+        "pg2",
+        "pg3",
+        "pg4",
+        "pg5",
+        "pg6",
+        "pg101"
+      ]
+    ],
+    "beams": [
+      "Nature · 15 November 1883",
+      [
+        "nat55"
+      ]
+    ],
+    "sunsets": [
+      "Nature · 3 January 1884",
+      [
+        "nat222",
+        "nat223"
+      ]
+    ],
+    "lyra": [
+      "Lyra Sacra · 1895",
+      [
+        "pg314",
+        "pg315"
+      ]
+    ],
+    "bridges": [
+      "Poems · 1918",
+      [
+        "pgcover",
+        "pgded",
+        "pg94",
+        "pg96",
+        "pg104",
+        "pg116"
+      ]
+    ],
+    "chelsea": [
+      "William Ascroft · 1883",
+      [
+        "london1",
+        "london2",
+        "london3"
+      ]
+    ],
+    "emily": [
+      "Emily Dickinson",
+      [
+        "edpic0",
+        "edpic1",
+        "edpic2",
+        "edpic3",
+        "edpic4"
+      ]
+    ],
+    "george": [
+      "George Herbert",
+      [
+        "ghpic0",
+        "ghpic1",
+        "ghpic2",
+        "ghpic3",
+        "ghpic4"
+      ]
+    ]
+  },
+  "labels": {
+    "grandeur": "天主的威榮・1918 年",
+    "windhover": "風中的紅隼・1918 年",
+    "carrion": "（腐肉的慰藉）・1918 年",
+    "preface": "作者自序・1918 年",
+    "beams": "《自然》1883 年 11 月 15 日",
+    "sunsets": "《自然》1884 年 1 月 3 日",
+    "lyra": "《聖詩琴韻》・1895 年",
+    "bridges": "《詩集》・1918 年",
+    "chelsea": "威廉・阿斯克羅夫特・1883 年",
+    "emily": "艾蜜莉・狄金生",
+    "george": "喬治・赫伯特"
+  },
+  "scans": {
+    "pg26": {
+      "caption": "p. 26 · God’s Grandeur, no. 7",
+      "zh": "第 26 頁・〈天主的威榮〉，第七首",
+      "source": "https://archive.org/details/poemsofgerardman030114mbp/page/26/mode/1up",
+      "src": "/assets/poetry/pg26.webp"
+    },
+    "pg107": {
+      "caption": "p. 107 · Note on God’s Grandeur",
+      "zh": "第 107 頁・〈天主的威榮〉編者註",
+      "source": "https://archive.org/details/poemsofgerardman030114mbp/page/107/mode/1up",
+      "src": "/assets/poetry/pg107.webp"
+    },
+    "pg108": {
+      "caption": "p. 108 · Notes on the variants",
+      "zh": "第 108 頁・不同版本的異文",
+      "source": "https://archive.org/details/poemsofgerardman030114mbp/page/108/mode/1up",
+      "src": "/assets/poetry/pg108.webp"
+    },
+    "pg29": {
+      "caption": "p. 29 · The Windhover, no. 12",
+      "zh": "第 29 頁・〈風中的紅隼〉，第十二首",
+      "source": "https://archive.org/details/poemsofgerardman030114mbp/page/29/mode/1up",
+      "src": "/assets/poetry/pg29.webp"
+    },
+    "pg109": {
+      "caption": "p. 109 · Note on The Windhover",
+      "zh": "第 109 頁・〈風中的紅隼〉編者註",
+      "source": "https://archive.org/details/poemsofgerardman030114mbp/page/109/mode/1up",
+      "src": "/assets/poetry/pg109.webp"
+    },
+    "pg62": {
+      "caption": "p. 62 · (Carrion Comfort), lower half",
+      "zh": "第 62 頁・〈（腐肉的慰藉）〉，本頁下半部",
+      "source": "https://archive.org/details/poemsofgerardman030114mbp/page/62/mode/1up",
+      "src": "/assets/poetry/pg62.webp"
+    },
+    "pg63": {
+      "caption": "p. 63 · (Carrion Comfort), top of page",
+      "zh": "第 63 頁・〈（腐肉的慰藉）〉，本頁上方",
+      "source": "https://archive.org/details/poemsofgerardman030114mbp/page/63/mode/1up",
+      "src": "/assets/poetry/pg63.webp"
+    },
+    "pg116": {
+      "caption": "p. 116 · Note on (Carrion Comfort) and the 1885 signature",
+      "zh": "第 116 頁・〈（腐肉的慰藉）〉編者註及 1885 年簽名",
+      "source": "https://archive.org/details/poemsofgerardman030114mbp/page/116/mode/1up",
+      "src": "/assets/poetry/pg116.webp"
+    },
+    "pg1": {
+      "caption": "p. 1 · Author’s Preface",
+      "zh": "第 1 頁・作者自序",
+      "source": "https://archive.org/details/poemsofgerardman030114mbp/page/1/mode/1up",
+      "src": "/assets/poetry/pg1.webp"
+    },
+    "pg2": {
+      "caption": "p. 2 · Author’s Preface",
+      "zh": "第 2 頁・作者自序",
+      "source": "https://archive.org/details/poemsofgerardman030114mbp/page/2/mode/1up",
+      "src": "/assets/poetry/pg2.webp"
+    },
+    "pg3": {
+      "caption": "p. 3 · Author’s Preface",
+      "zh": "第 3 頁・作者自序",
+      "source": "https://archive.org/details/poemsofgerardman030114mbp/page/3/mode/1up",
+      "src": "/assets/poetry/pg3.webp"
+    },
+    "pg4": {
+      "caption": "p. 4 · Author’s Preface",
+      "zh": "第 4 頁・作者自序",
+      "source": "https://archive.org/details/poemsofgerardman030114mbp/page/4/mode/1up",
+      "src": "/assets/poetry/pg4.webp"
+    },
+    "pg5": {
+      "caption": "p. 5 · Author’s Preface",
+      "zh": "第 5 頁・作者自序",
+      "source": "https://archive.org/details/poemsofgerardman030114mbp/page/5/mode/1up",
+      "src": "/assets/poetry/pg5.webp"
+    },
+    "pg6": {
+      "caption": "p. 6 · Author’s Preface",
+      "zh": "第 6 頁・作者自序",
+      "source": "https://archive.org/details/poemsofgerardman030114mbp/page/6/mode/1up",
+      "src": "/assets/poetry/pg6.webp"
+    },
+    "pg101": {
+      "caption": "p. 101 · Note on the preface",
+      "zh": "第 101 頁・作者自序的編者註",
+      "source": "https://archive.org/details/poemsofgerardman030114mbp/page/101/mode/1up",
+      "src": "/assets/poetry/pg101.webp"
+    },
+    "nat55": {
+      "caption": "p. 55 · Shadow-Beams · column detail",
+      "zh": "第 55 頁・〈日落時東方的影束〉，局部書影",
+      "source": "https://archive.org/details/nature2918831884lock/page/55/mode/1up",
+      "src": "/assets/poetry/nat55.webp"
+    },
+    "nat222": {
+      "caption": "p. 222 · Last lines of the first column, then the right column",
+      "zh": "第 222 頁・從左欄末尾幾行開始，接讀右欄",
+      "source": "https://archive.org/details/nature2918831884lock/page/222/mode/1up",
+      "src": "/assets/poetry/nat222.webp"
+    },
+    "nat223": {
+      "caption": "p. 223 · Left column and upper right, through Hopkins’s signature",
+      "zh": "第 223 頁・左欄及右欄上半部，讀至霍普金斯署名處",
+      "source": "https://archive.org/details/nature2918831884lock/page/223/mode/1up",
+      "src": "/assets/poetry/nat223.webp"
+    },
+    "pg314": {
+      "caption": "p. 314 · Opening of God’s Grandeur",
+      "zh": "第 314 頁・〈天主的威榮〉開頭",
+      "source": "https://archive.org/details/lyrasacrabookofr00beeciala/page/314/mode/1up",
+      "src": "/assets/poetry/pg314.webp"
+    },
+    "pg315": {
+      "caption": "p. 315 · End of God’s Grandeur",
+      "zh": "第 315 頁・〈天主的威榮〉結尾",
+      "source": "https://archive.org/details/lyrasacrabookofr00beeciala/page/315/mode/1up",
+      "src": "/assets/poetry/pg315.webp"
+    },
+    "pgcover": {
+      "caption": "Title page",
+      "zh": "扉頁",
+      "source": "https://archive.org/details/poemsofgerardman030114mbp/page/n6/mode/1up",
+      "src": "/assets/poetry/pgcover.webp"
+    },
+    "pgded": {
+      "caption": "Bridges’s dedicatory sonnet",
+      "zh": "布里吉斯題贈的十四行詩",
+      "source": "https://archive.org/details/poemsofgerardman030114mbp/page/n11/mode/1up",
+      "src": "/assets/poetry/pgded.webp"
+    },
+    "pg94": {
+      "caption": "p. 94 · Bridges on the two albums",
+      "zh": "第 94 頁・布里吉斯談兩冊抄詩稿",
+      "source": "https://archive.org/details/poemsofgerardman030114mbp/page/94/mode/1up",
+      "src": "/assets/poetry/pg94.webp"
+    },
+    "pg96": {
+      "caption": "p. 96 · Bridges on accents and imagery",
+      "zh": "第 96 頁・布里吉斯談重音記號與意象",
+      "source": "https://archive.org/details/poemsofgerardman030114mbp/page/96/mode/1up",
+      "src": "/assets/poetry/pg96.webp"
+    },
+    "pg104": {
+      "caption": "p. 104 · An autograph and the story of the shipwreck",
+      "zh": "第 104 頁・親筆簽名與船難詩的由來",
+      "source": "https://archive.org/details/poemsofgerardman030114mbp/page/104/mode/1up",
+      "src": "/assets/poetry/pg104.webp"
+    },
+    "london1": {
+      "caption": "Chelsea · 26 November 1883 · Plate 1",
+      "zh": "切爾西・1883 年 11 月 26 日・第 1 幅",
+      "source": "https://publicdomainreview.org/essay/the-krakatoa-sunsets/",
+      "src": "/assets/poetry/london1.webp"
+    },
+    "london2": {
+      "caption": "Chelsea · 26 November 1883 · Plate 2",
+      "zh": "切爾西・1883 年 11 月 26 日・第 2 幅",
+      "source": "https://publicdomainreview.org/essay/the-krakatoa-sunsets/",
+      "src": "/assets/poetry/london2.webp"
+    },
+    "london3": {
+      "caption": "Chelsea · 26 November 1883 · Plate 3",
+      "zh": "切爾西・1883 年 11 月 26 日・第 3 幅",
+      "source": "https://publicdomainreview.org/essay/the-krakatoa-sunsets/",
+      "src": "/assets/poetry/london3.webp"
+    },
+    "edpic0": {
+      "caption": "Emily Dickinson, about 1847 · Amherst College",
+      "zh": "約一八四七年的艾蜜莉・狄金生，阿默斯特學院藏",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/5/56/Black-white_photograph_of_Emily_Dickinson2.png",
+      "src": "/assets/poetry/edpic0.jpg"
+    },
+    "edpic1": {
+      "caption": "Herbarium, leaf 30 · Houghton Library, Harvard",
+      "zh": "植物標本冊第 30 幅，哈佛大學霍頓圖書館藏",
+      "source": "https://library.harvard.edu/sites/default/files/styles/content_embed/public/nrs.harvard.edu%3Burn-3-FHCL.HOUGH-883158%3Fn%3D30.jpg?itok=19qoCgup",
+      "src": "/assets/poetry/edpic1.jpg"
+    },
+    "edpic2": {
+      "caption": "A route of evanescence · Dickinson’s handwriting",
+      "zh": "〈一條轉瞬即逝的路〉手稿",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/d/df/Emily_Dickinson%C2%B4s_%281830-1886%29_manuscript_of_%22A_route_of_evanescence%22_%281880%29.jpg",
+      "src": "/assets/poetry/edpic2.jpg"
+    },
+    "edpic3": {
+      "caption": "Poems · an early collection",
+      "zh": "《詩集》早期版本",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Emily_Dickinson_Poems.jpg",
+      "src": "/assets/poetry/edpic3.jpg"
+    },
+    "edpic4": {
+      "caption": "The Oxbow · Thomas Cole, 1836",
+      "zh": "湯瑪斯・柯爾《牛軛灣》，1836 年",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Cole_Thomas_The_Oxbow_%28The_Connecticut_River_near_Northampton_1836%29.jpg",
+      "src": "/assets/poetry/edpic4.jpg"
+    },
+    "ghpic0": {
+      "caption": "George Herbert · Posthumous portrait",
+      "zh": "喬治・赫伯特，身後繪製的肖像",
+      "source": "https://commons.wikimedia.org/wiki/File:George_Herbert.jpg",
+      "src": "/assets/poetry/ghpic0.jpg"
+    },
+    "ghpic1": {
+      "caption": "Easter Wings · Two stanzas printed sideways",
+      "zh": "〈復活節的翅膀〉，橫躺在書頁上的兩節詩",
+      "source": "https://commons.wikimedia.org/wiki/File:GeorgeHerbertEasterWingsPatternPoem1633.jpg",
+      "src": "/assets/poetry/ghpic1.jpg"
+    },
+    "ghpic2": {
+      "caption": "William Dyce · George Herbert at Bemerton, Salisbury, 1860",
+      "zh": "威廉・戴斯，《索爾茲伯里附近貝默頓的喬治・赫伯特》，1860 年",
+      "source": "https://commons.wikimedia.org/wiki/File:William_Dyce_%281806-1864%29_-_George_Herbert_at_Bemerton%2C_Salisbury_-_660_-_Guildhall_Art_Gallery.jpg",
+      "src": "/assets/poetry/ghpic2.jpg"
+    },
+    "ghpic3": {
+      "caption": "The Temple · Second edition, Cambridge, 1633 · Houghton Library",
+      "zh": "《聖殿》第二版，1633 年，劍橋，哈佛大學霍頓圖書館藏",
+      "source": "https://commons.wikimedia.org/wiki/File:Houghton_STC_13185_-_Temple%2C_Sacred_Poems.jpg",
+      "src": "/assets/poetry/ghpic3.jpg"
+    },
+    "ghpic4": {
+      "caption": "John Constable · Salisbury Cathedral from the Meadows, 1831",
+      "zh": "約翰・康斯塔伯，《從草地望索爾茲伯里大教堂》，1831 年",
+      "source": "https://commons.wikimedia.org/wiki/File:Constable_Salisbury_meadows.jpg",
+      "src": "/assets/poetry/ghpic4.jpg"
+    }
+  }
+}

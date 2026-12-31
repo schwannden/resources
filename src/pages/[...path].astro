@@ -1,0 +1,31 @@
+---
+import FacetIndexView from '../components/FacetIndexView.astro';
+import FacetView from '../components/FacetView.astro';
+import SearchView from '../components/SearchView.astro';
+import { buildSiteRoutes, type SiteRoute } from '../lib/catalog';
+import { loadCatalog } from '../lib/registry';
+
+export async function getStaticPaths() {
+  const catalog = await loadCatalog();
+  return buildSiteRoutes(catalog)
+    .filter((route) => route.kind !== 'resource')
+    .map((route) => ({ params: { path: route.param }, props: { route } }));
+}
+
+type CatalogRoute = Exclude<SiteRoute, { kind: 'resource' }>;
+
+interface Props {
+  route: CatalogRoute;
+}
+
+const { route } = Astro.props;
+const catalog = await loadCatalog();
+---
+
+{route.kind === 'search' && <SearchView catalog={catalog} route={route} />}
+{(route.kind === 'categories' || route.kind === 'tags') && (
+  <FacetIndexView catalog={catalog} route={route} />
+)}
+{(route.kind === 'category' || route.kind === 'tag') && (
+  <FacetView catalog={catalog} route={route} />
+)}

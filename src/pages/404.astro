@@ -1,0 +1,40 @@
+---
+import EditorialLayout from '../layouts/EditorialLayout.astro';
+import { messages } from '../lib/messages';
+import { pageSeo } from '../lib/page-seo';
+import { pageTitle } from '../lib/seo';
+import { loadCatalog } from '../lib/registry';
+
+const locale = 'zh-TW' as const;
+const copy = messages[locale];
+const catalog = await loadCatalog();
+const seo = pageSeo({
+  locale,
+  title: pageTitle(copy.pageNotFoundTitle, locale),
+  description: copy.pageNotFoundBody,
+  alternates: {},
+  noindex: true,
+});
+---
+
+<EditorialLayout seo={seo} locale={locale} catalog={catalog}>
+  <div class="not-found" data-page="not-found">
+    <p class="not-found__code" aria-hidden="true">
+      404
+    </p>
+    <h1>{copy.pageNotFoundTitle}</h1>
+    <p>{copy.pageNotFoundBody}</p>
+    <ul class="not-found__links">
+      <li>
+        <a class="button-link" href="/">
+          {copy.pageNotFoundHome}
+        </a>
+      </li>
+      <li>
+        <a class="text-link" href="/en/" hreflang="en" lang="en">
+          English home
+        </a>
+      </li>
+    </ul>
+  </div>
+</EditorialLayout>

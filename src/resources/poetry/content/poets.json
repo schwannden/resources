@@ -1,0 +1,20 @@
+{
+  "herbert": {
+    "en": "George Herbert",
+    "zh": "喬治・赫伯特",
+    "summaryEn": "From a broken altar to a supper table, hear twelve poems from The Temple.",
+    "summaryZh": "從一座破碎的祭壇到一頓晚餐，聽赫伯特的十二首詩。"
+  },
+  "dickinson": {
+    "en": "Emily Dickinson",
+    "zh": "艾蜜莉・狄金生",
+    "summaryEn": "Four poems in a letter to a stranger. Follow Emily Dickinson from Amherst into twelve poems.",
+    "summaryZh": "從一封寄給陌生人的信出發，讀十二首狄金生的詩。"
+  },
+  "hopkins": {
+    "en": "Gerard Manley Hopkins",
+    "zh": "傑拉德・曼利・霍普金斯",
+    "summaryEn": "Read three sonnets, a preface and two letters to Nature, with recordings, word notes and the first edition.",
+    "summaryZh": "從一封焚詩後的信出發，追隨風中的紅隼，看 1883 年遲遲不散的晚霞。收錄三首十四行詩、作者自序、兩封致《自然》的信，附英語朗讀、詞註與原版書影。"
+  }
+}

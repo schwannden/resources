@@ -1,0 +1,14 @@
+schema_version: 1
+id: stage-note
+type: application
+layout: immersive
+status: published
+category: tools
+tags: [audio, interactive]
+locales:
+  zh-TW:
+    title: 舞台備忘
+    description: 沉浸式全頁範例：由資源自己掌握頁面標題、主要內容、導覽與返回連結。
+  en:
+    title: Stage Note
+    description: An immersive full-page example where the resource owns its heading, main area, navigation and return link.

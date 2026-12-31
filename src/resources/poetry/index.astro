@@ -1,0 +1,66 @@
+---
+import type { Locale } from './routes';
+import { render } from './render';
+import styles from './reader.css?url';
+interface Props {
+  locale: Locale;
+  path: string;
+}
+const { locale, path } = Astro.props;
+const { html, data, view } = render(locale, path);
+---
+
+<link rel="stylesheet" href={styles} />
+<script is:inline>
+  try {
+    const r = document.documentElement;
+    const options = JSON.parse(localStorage.getItem('hopkins.reader.1') || '{}');
+    r.dataset.theme = options.theme === 'paper' ? 'paper' : 'night';
+    if (Number.isInteger(options.size) && options.size >= 0 && options.size <= 4)
+      r.dataset.size = options.size;
+    if (options.numbers === false) r.classList.add('hide-nums');
+    if (options.hints === false) r.classList.add('hide-hints');
+    if (options.air) r.classList.add('air');
+  } catch {
+    /* Storage is optional. */
+  }
+</script>
+<div class="reader" id="top" data-view={view} set:html={html} />
+<script
+  type="application/json"
+  id="reading-data"
+  is:inline
+  set:html={JSON.stringify(data).replace(/</g, '\\u003c')}
+/>
+<script>
+  import './reader.js';
+</script>
+<noscript>
+  <style is:global>
+    .reader
+      :is(
+        .listen,
+        .sample,
+        .display-mode,
+        .shape-tools,
+        .utilities > :not(#language),
+        .desktop-nav,
+        .tools .aux,
+        [data-timeline],
+        #hearbeats,
+        #mark-beats,
+        .sky-nav,
+        [data-fold]
+      ) {
+      display: none !important;
+    }
+    .reader .gloss {
+      color: inherit;
+      text-decoration: none;
+      pointer-events: none;
+    }
+    .reader [data-panel][hidden] {
+      display: block !important;
+    }
+  </style>
+</noscript>

@@ -1,0 +1,18 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true
+  },
+  "include": [".astro/types.d.ts", "src/**/*", "test/**/*", "e2e/**/*", "scripts/**/*.ts", "*.ts"],
+  "exclude": [
+    "src/resources/poetry/content",
+    "public/assets/poetry",
+    "dist",
+    ".local",
+    ".astro",
+    "node_modules",
+    "test-results",
+    "playwright-report"
+  ]
+}

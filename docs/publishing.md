@@ -1,0 +1,27 @@
+# Publishing and recovery
+
+The site is served at [resources.schwannden.com](https://resources.schwannden.com/) by Cloudflare Worker `schwannden-resources`. The production source is this repository. [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) is the only validation, publishing and rollback entry point and calls [publishing-workflows](https://github.com/schwannden/publishing-workflows) at the reviewed commit `16d2f184e40d6f22f7f417ca4b5e8a2b0b1b99a9` with profile `astro` and directory `.`. Update all three references together after reviewing the workflow and its fixtures.
+
+## Release
+
+- Pull requests run read-only validation with no deployment secrets. Review browser evidence and dependency changes before merging.
+- A push to `main` validates the merged commit once, runs `npm run validate` and seals `dist/` as an immutable artifact tied to that run. Only that artifact is eligible for deployment to `schwannden-resources`; a failed build cannot publish even if `dist/` contains files.
+- The deploy job runs under the per-Worker release lock and the caller workflow concurrency group. It rechecks the source commit, current `main`, provenance and active deployment before promoting one immutable version. It then verifies HTTPS, the homepage digest, a primary asset, the release marker, a missing path returning `404` and every route in [`checks.json`](../checks.json).
+- Production checks cover both languages, the Poetry resource roots, the Windhover pages in both languages, the Windhover recording, `robots.txt` and `sitemap.xml`. Unknown paths must return the real static `404.html` response. See [testing](testing.md) for the route table.
+- Map `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as Actions secrets. Use an account-owned Editor token restricted to this existing Worker. Only the publish and rollback jobs receive them. Routine releases do not manage DNS, routes, custom domains or preview URLs. Keep `workers_dev` and `preview_urls` disabled in `wrangler.json`; do not add routes or preview aliases.
+- Keep this workflow the only writer. Do not add direct `wrangler deploy` scripts, alternate deployment workflows, or external editors or hosting integrations that write to `main` or deploy the Worker. Configure the repository's branch protection so `main` requires a pull request and passing validation. Run dependency updates through pull requests.
+- GA4 remains deferred. The workflow passes no `ga-id` input, no production measurement ID is configured and no analytics collection runs. Builds without `NEXT_PUBLIC_GA_ID` are verified to contain no analytics loader. If measurement is enabled later, add it only through a reviewed workflow and consent-handling change.
+
+## Verification
+
+Inspect the Actions summary for the source commit, workflow commit, manifest digest, previous and requested versions, active deployment, HTTPS result and recovery outcome. Keep the run ID and verified version together. Locally, `npm run validate` covers formatting, types, unit tests, output inspection and browser behavior; verify the deployed hostname over HTTPS after release.
+
+## Restore a verified Worker version
+
+1. Pause merges. Confirm the active deployment ID and select an available version with a verification receipt from a successful `main` release. Previous uploads alone and expired receipts are not enough.
+2. On the Actions page run **Schwannden Resources checks and publishing** on **main**. Enter `schwannden-resources` as **worker**, the active deployment ID as **deployment**, the desired version ID as **version**, and the successful `main` run ID holding its receipt as **run**.
+3. Check the new deployment, the HTTPS verification output and the public pages. Stop on conflicting changes or failed recovery. Repair the source through a pull request before resuming publication.
+
+## First binding and operational boundary
+
+Creating the Worker, binding `resources.schwannden.com`, DNS and TLS changes, secrets provisioning, disabling public preview endpoints and retention decisions are owner tasks outside this repository. Other hostnames and redirects are managed separately and are not part of this Worker configuration. For the first binding, stage a release with the same configuration and marker as validation, confirm the public response including a missing path and release fingerprint, and leave the hostname unbound if the build is incomplete. For a binding failure, stop concurrent deployments, restore only the affected records from the operator's private record, and verify TLS and content before declaring recovery.

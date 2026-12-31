@@ -1,0 +1,59 @@
+{
+  "name": "schwannden-resources",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.18.0",
+    "npm": "11.16.0"
+  },
+  "packageManager": "npm@11.16.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "node scripts/preview.mjs",
+    "lint": "eslint .",
+    "format": "node scripts/format.mjs --write",
+    "format:check": "node scripts/format.mjs --check",
+    "typecheck": "astro check && tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build:fixtures": "node scripts/build-fixtures.mjs",
+    "test:e2e": "npm run build && node scripts/check-dist.mjs && playwright test",
+    "test:e2e:fixtures": "npm run build:fixtures && playwright test --config playwright.fixtures.config.ts",
+    "validate": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run test:e2e && npm run test:e2e:fixtures",
+    "check:dist": "node scripts/check-dist.mjs"
+  },
+  "dependencies": {
+    "@astrojs/react": "7.1.11",
+    "@fontsource-variable/instrument-sans": "6.0.1",
+    "@fontsource-variable/newsreader": "6.0.3",
+    "@fontsource-variable/noto-serif-tc": "6.0.1",
+    "@tailwindcss/vite": "4.3.5",
+    "astro": "7.5.5",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "cheerio": "1.2.0",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-astro": "3.2.3",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.1",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.79.0",
+    "vitest": "5.1.2"
+  }
+}

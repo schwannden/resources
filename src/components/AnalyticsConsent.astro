@@ -1,0 +1,44 @@
+---
+import { messages } from '../lib/messages';
+import type { Locale } from '../lib/site';
+
+interface Props {
+  gaId: string;
+  locale: Locale;
+}
+
+const { gaId, locale } = Astro.props;
+const copy = messages[locale];
+
+const buttonBase =
+  'min-height:2.5rem;padding:0.45rem 0.95rem;border-radius:999px;font:inherit;font-weight:600;cursor:pointer;';
+const acceptStyle = `${buttonBase}border:1px solid #9b2f21;background:#9b2f21;color:#fdf8ee;`;
+const declineStyle = `${buttonBase}border:1px solid #8a7a66;background:transparent;color:#201a15;`;
+---
+
+<aside
+  data-analytics-consent
+  data-ga-id={gaId}
+  role="region"
+  aria-label={copy.consentRegionLabel}
+  hidden
+  style="position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:999;max-width:34rem;margin-inline:auto;box-sizing:border-box;border:1px solid #b7a586;border-radius:14px;background:#fdf8ee;color:#201a15;box-shadow:0 18px 40px -24px rgba(32,26,21,0.45);font-family:system-ui,-apple-system,'Segoe UI','PingFang TC','Noto Sans TC',sans-serif;font-size:0.875rem;line-height:1.6;text-align:left;"
+>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.75rem 1rem;padding:1rem 1.15rem;">
+    <p style="margin:0;flex:1 1 16rem;">{copy.consentBody}</p>
+    <span style="display:inline-flex;flex-wrap:wrap;gap:0.5rem;">
+      <button type="button" data-analytics-accept style={acceptStyle}>
+        {copy.consentAccept}
+      </button>
+      <button type="button" data-analytics-decline style={declineStyle}>
+        {copy.consentDecline}
+      </button>
+    </span>
+  </div>
+</aside>
+
+<script>
+  import { initAnalyticsConsent } from '../lib/analytics-client';
+
+  initAnalyticsConsent();
+</script>

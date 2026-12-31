@@ -1,0 +1,65 @@
+---
+import Breadcrumbs from './Breadcrumbs.astro';
+import EditorialLayout from '../layouts/EditorialLayout.astro';
+import type { Catalog, SiteRoute } from '../lib/catalog';
+import { messages } from '../lib/messages';
+import { pageSeo } from '../lib/page-seo';
+import { pageTitle } from '../lib/seo';
+import type { Locale } from '../lib/site';
+import { webPageJsonLd } from '../lib/structured-data';
+import { categoryLabel, tagLabel } from '../lib/taxonomy';
+import { localizePath } from '../lib/urls';
+
+interface Props {
+  catalog: Catalog;
+  route: Extract<SiteRoute, { kind: 'categories' | 'tags' }>;
+}
+
+const { catalog, route } = Astro.props;
+const locale: Locale = route.locale;
+const copy = messages[locale];
+const kind = route.kind;
+const entries = catalog.byLocale[locale][kind];
+const title = kind === 'categories' ? copy.categoriesTitle : copy.tagsTitle;
+const intro = kind === 'categories' ? copy.categoriesIntro : copy.tagsIntro;
+const labelOf = kind === 'categories' ? categoryLabel : tagLabel;
+const countLabel = kind === 'categories' ? copy.categoryCount : copy.tagCount;
+
+const seo = pageSeo({
+  locale,
+  title: pageTitle(title, locale),
+  description: intro,
+  canonicalPath: route.href,
+  alternates: route.alternates,
+  jsonLd: webPageJsonLd({ locale, name: title, description: intro, canonicalPath: route.href }),
+});
+
+const crumbs = [{ label: copy.breadcrumbHome, href: localizePath(locale, '') }, { label: title }];
+---
+
+<EditorialLayout seo={seo} locale={locale} catalog={catalog} current={kind}>
+  <div class="catalog-page" data-page={kind}>
+    <Breadcrumbs crumbs={crumbs} locale={locale} />
+    <header class="page-header">
+      <p class="site-eyebrow">{copy.homeEyebrow}</p>
+      <h1>{title}</h1>
+      <p class="page-header__description">{intro}</p>
+    </header>
+    <ul class="facet-list">
+      {entries.map((entry) => (
+        <li class="facet-card">
+          <a class="facet-card__link" href={localizePath(locale, `${kind}/${entry.key}`)}>
+            <span class="facet-card__label">{labelOf(entry.key, locale)}</span>
+            <span class="facet-card__count">{countLabel(entry.resources.length)}</span>
+            <span class="facet-card__titles">
+              {entry.resources
+                .map((resource) => resource.manifest.locales[locale]?.title)
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</EditorialLayout>

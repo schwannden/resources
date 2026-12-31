@@ -1,0 +1,12 @@
+---
+interface Props {
+  locale: 'zh-TW' | 'en';
+  path: string;
+}
+
+const { locale, path } = Astro.props;
+---
+
+<p data-fixture-invalid-slug data-locale={locale} data-path={path}>
+  Invalid slug fixture entry.
+</p>

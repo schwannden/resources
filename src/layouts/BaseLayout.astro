@@ -1,0 +1,70 @@
+---
+import Analytics from '../components/Analytics.astro';
+import favicon from '../assets/favicon.svg';
+import { serializeJsonLd, type Seo } from '../lib/seo';
+
+interface Props {
+  seo: Seo;
+  bodyClass?: string;
+  themeColor?: 'editorial' | 'immersive';
+}
+
+const { seo, bodyClass, themeColor = 'editorial' } = Astro.props;
+---
+
+<!doctype html>
+<html lang={seo.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.description} />
+    {seo.canonical && <link rel="canonical" href={seo.canonical} />}
+    {seo.alternates.map((alternate) => (
+      <link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
+    ))}
+    {seo.robots && <meta name="robots" content={seo.robots} />}
+    <meta property="og:type" content={seo.og.type} />
+    <meta property="og:site_name" content={seo.og.siteName} />
+    <meta property="og:title" content={seo.og.title} />
+    <meta property="og:description" content={seo.og.description} />
+    {seo.og.url && <meta property="og:url" content={seo.og.url} />}
+    <meta property="og:locale" content={seo.og.locale} />
+    {seo.og.localeAlternates.map((locale) => (
+      <meta property="og:locale:alternate" content={locale} />
+    ))}
+    {seo.og.image && (
+      <>
+        <meta property="og:image" content={seo.og.image.url} />
+        <meta property="og:image:alt" content={seo.og.image.alt} />
+        {seo.og.image.width && (
+          <meta property="og:image:width" content={String(seo.og.image.width)} />
+        )}
+        {seo.og.image.height && (
+          <meta property="og:image:height" content={String(seo.og.image.height)} />
+        )}
+      </>
+    )}
+    <meta name="twitter:card" content={seo.twitter.card} />
+    <meta name="twitter:title" content={seo.twitter.title} />
+    <meta name="twitter:description" content={seo.twitter.description} />
+    {seo.twitter.image && <meta name="twitter:image" content={seo.twitter.image} />}
+    {seo.twitter.imageAlt && <meta name="twitter:image:alt" content={seo.twitter.imageAlt} />}
+    <link rel="icon" type="image/svg+xml" href={favicon.src} />
+    {themeColor === 'editorial' ? (
+      <>
+        <meta name="theme-color" content="#f6efe1" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#15120f" media="(prefers-color-scheme: dark)" />
+      </>
+    ) : (
+      <meta name="theme-color" content="#15120f" />
+    )}
+    {seo.jsonLd.length > 0 && (
+      <script type="application/ld+json" set:html={serializeJsonLd(seo.jsonLd)} />
+    )}
+  </head>
+  <body class={bodyClass}>
+    <slot />
+    <Analytics locale={seo.lang} />
+  </body>
+</html>

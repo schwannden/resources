@@ -1,0 +1,114 @@
+import {
+  ANALYTICS_CONSENT_KEY,
+  buildGtagConfig,
+  isAnalyticsConsent,
+  parseGaId,
+  sanitizePageLocation,
+  type AnalyticsConsent,
+} from './analytics';
+
+interface AnalyticsWindow extends Window {
+  dataLayer?: unknown[];
+  gtag?: (...args: unknown[]) => void;
+  __siteAnalyticsLoaded?: boolean;
+  doNotTrack?: string;
+}
+
+interface PrivacyNavigator extends Navigator {
+  globalPrivacyControl?: boolean;
+  msDoNotTrack?: string;
+}
+
+// Private browsing can deny storage access; treat that as an unset preference.
+function readConsent(win: Window): string | undefined {
+  try {
+    return win.localStorage.getItem(ANALYTICS_CONSENT_KEY) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function writeConsent(win: Window, consent: AnalyticsConsent): void {
+  try {
+    win.localStorage.setItem(ANALYTICS_CONSENT_KEY, consent);
+  } catch {
+    // The choice still applies for this page view when storage is unavailable.
+  }
+}
+
+export function hasPrivacySignal(win: Window): boolean {
+  const navigatorLike = win.navigator as PrivacyNavigator;
+  if (navigatorLike.globalPrivacyControl === true) return true;
+  const dnt =
+    navigatorLike.doNotTrack ?? (win as AnalyticsWindow).doNotTrack ?? navigatorLike.msDoNotTrack;
+  return dnt === '1' || dnt === 'yes';
+}
+
+function disableProvider(id: string, win: Window): void {
+  (win as unknown as Record<string, unknown>)[`ga-disable-${id}`] = true;
+}
+
+export function loadAnalytics(id: string, win: Window = window, doc: Document = document): void {
+  const analyticsWindow = win as AnalyticsWindow;
+  if (analyticsWindow.__siteAnalyticsLoaded) return;
+  analyticsWindow.__siteAnalyticsLoaded = true;
+  analyticsWindow.dataLayer = analyticsWindow.dataLayer ?? [];
+
+  const gtag = function (..._args: unknown[]): void {
+    // gtag.js consumes array-like entries exactly as the official snippet's arguments pushes do.
+    // eslint-disable-next-line prefer-rest-params
+    analyticsWindow.dataLayer!.push(arguments);
+  };
+  analyticsWindow.gtag = gtag;
+
+  gtag('js', new Date());
+  gtag('config', id, buildGtagConfig());
+
+  const pageLocation = sanitizePageLocation(win.location.href);
+  const pageReferrer = sanitizePageLocation(doc.referrer);
+  gtag('event', 'page_view', {
+    page_title: doc.title,
+    ...(pageLocation ? { page_location: pageLocation } : {}),
+    ...(pageReferrer ? { page_referrer: pageReferrer } : {}),
+  });
+
+  const script = doc.createElement('script');
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+  doc.head.appendChild(script);
+}
+
+export function initAnalyticsConsent(doc: Document = document, win: Window = window): void {
+  const banner = doc.querySelector<HTMLElement>('[data-analytics-consent]');
+  if (!banner) return;
+  const id = parseGaId(banner.dataset.gaId);
+  if (!id) return;
+
+  const accept = banner.querySelector<HTMLButtonElement>('[data-analytics-accept]');
+  const decline = banner.querySelector<HTMLButtonElement>('[data-analytics-decline]');
+
+  const decide = (consent: AnalyticsConsent): void => {
+    writeConsent(win, consent);
+    banner.hidden = true;
+    if (consent === 'granted') loadAnalytics(id, win, doc);
+    else disableProvider(id, win);
+  };
+
+  const stored = readConsent(win);
+  if (isAnalyticsConsent(stored)) {
+    banner.hidden = true;
+    if (stored === 'granted') loadAnalytics(id, win, doc);
+    else disableProvider(id, win);
+    return;
+  }
+
+  if (hasPrivacySignal(win)) {
+    banner.hidden = true;
+    disableProvider(id, win);
+    return;
+  }
+
+  banner.hidden = false;
+  accept?.addEventListener('click', () => decide('granted'), { once: true });
+  decline?.addEventListener('click', () => decide('denied'), { once: true });
+}

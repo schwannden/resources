@@ -1,0 +1,11 @@
+[
+  { "path": "/", "status": 200, "mime": "text/html" },
+  { "path": "/en/", "status": 200, "mime": "text/html" },
+  { "path": "/poetry/", "status": 200, "mime": "text/html" },
+  { "path": "/en/poetry/", "status": 200, "mime": "text/html" },
+  { "path": "/poetry/hopkins/the-windhover/", "status": 200, "mime": "text/html" },
+  { "path": "/en/poetry/hopkins/the-windhover/", "status": 200, "mime": "text/html" },
+  { "path": "/assets/poetry/windhover.mp3", "status": 200, "mime": "audio/mpeg" },
+  { "path": "/robots.txt", "status": 200, "mime": "text/plain" },
+  { "path": "/sitemap.xml", "status": 200, "mime": "application/xml" }
+]

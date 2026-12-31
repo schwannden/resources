@@ -315,6 +315,53 @@ function enhanceReader() {
       jump(d, 30, 'instant');
     }),
   );
+  // Hosts may serve MP3s as unseekable 200 responses, so play from one cached blob URL per track.
+  const recordings = new Map(),
+    recordingUrls = new WeakMap();
+  function sourceOf(el) {
+    if (!recordingUrls.has(el)) {
+      const raw = el.getAttribute('src') || '';
+      recordingUrls.set(el, raw ? new URL(raw, location.href).href : '');
+    }
+    return recordingUrls.get(el);
+  }
+  all('#media audio').forEach(sourceOf);
+  function loadRecording(url) {
+    if (!url) return Promise.reject(new Error('Missing recording'));
+    let entry = recordings.get(url);
+    if (entry) return entry.promise;
+    const controller = new AbortController();
+    const item = { controller, blobUrl: '', promise: null };
+    item.promise = fetch(url, { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Recording HTTP ' + response.status);
+        const blob = await response.blob();
+        if (!blob.size) throw new Error('Empty recording');
+        if (controller.signal.aborted) throw new Error('Aborted');
+        item.blobUrl = URL.createObjectURL(blob);
+        return item.blobUrl;
+      })
+      .catch((error) => {
+        if (item.blobUrl) URL.revokeObjectURL(item.blobUrl);
+        item.blobUrl = '';
+        if (recordings.get(url) === item) recordings.delete(url);
+        throw error;
+      });
+    recordings.set(url, item);
+    return item.promise;
+  }
+  function useRecording(el, blobUrl) {
+    if (el.getAttribute('src') === blobUrl) return;
+    el.src = blobUrl;
+    el.load();
+  }
+  function releaseRecordings() {
+    for (const item of recordings.values()) {
+      item.controller.abort();
+      if (item.blobUrl) URL.revokeObjectURL(item.blobUrl);
+    }
+    recordings.clear();
+  }
   // One scrollable set of notes per work. The menu lets readers go directly to a term.
   const glossBox = id('glossary'),
     glossList = id('note-list'),
@@ -353,19 +400,19 @@ function enhanceReader() {
     stopExcerpt();
     if (again) return;
     // An excerpt has its own playhead so it never rewinds the main reading.
-    if (audio && !audio.paused) {
-      audio.pause();
-      syncButtons();
-    }
-    if (clip && !clip.paused) stopExercise(false);
+    if (audio && playerActive()) pauseMain();
+    if (clip && (clipWanted || !clip.paused)) stopExercise(false);
     const { key, i } = btn.dataset;
     const word = BOOK.gloss[key][i][1],
       [start, end] = BOOK.samples[word];
     const notice = id('excerpt-error');
     notice.hidden = true;
+    const original = id('audio-' + key);
+    const source = original ? sourceOf(original) : '';
     if (!notePassages.has(key)) {
-      const voice = id('audio-' + key).cloneNode(false);
+      const voice = original.cloneNode(false);
       voice.removeAttribute('id');
+      if (source) voice.setAttribute('src', source);
       notePassages.set(key, voice);
     }
     const voice = notePassages.get(key);
@@ -394,15 +441,26 @@ function enhanceReader() {
       notice.textContent = tr('This browser could not play the recording.');
       notice.hidden = false;
     };
-    try {
-      voice.currentTime = start;
-      voice.playbackRate = Number(id('speed').value) || 1;
-      voice.ontimeupdate = check;
-      voice.onended = check;
-      voice.play().then(tick, failed);
-    } catch {
-      failed();
-    }
+    loadRecording(source)
+      .then((blobUrl) => {
+        if (sample !== run) return null;
+        if (!glossBox.open) {
+          stopExcerpt();
+          return null;
+        }
+        useRecording(voice, blobUrl);
+        voice.currentTime = start;
+        voice.playbackRate = Number(id('speed').value) || 1;
+        voice.ontimeupdate = check;
+        voice.onended = check;
+        return voice.play();
+      })
+      .then(
+        () => {
+          if (sample === run) tick();
+        },
+        () => failed(),
+      );
   }
   // Remember the note the reader can actually see. A width or font change
   // can otherwise shift a long list by several entire entries.
@@ -785,17 +843,24 @@ function enhanceReader() {
   };
   let selected = '',
     audio = null,
+    audioSeq = 0,
+    audioWanted = false,
+    audioLoading = false,
     lastLine = -2,
     following = true,
     seeking = false,
     frameId = 0;
-  let clip = null,
-    clipFrame = 0,
-    lit = -1;
   const beats = all('.beat-line b'),
     startClip = 3.11,
     endClip = 12.33;
   const offsets = [3.51, 4.22, 4.69, 5.47, 6.54, 7.49, 8.13, 9.65, 10.3, 11.72];
+  let clip = null,
+    clipFrame = 0,
+    lit = -1,
+    clipSeq = 0,
+    clipWanted = false,
+    clipOffset = startClip,
+    clipRate = 1;
   function marking(state) {
     pressed(id('mark-beats'), state);
     $('.metre').classList.toggle('marked', state);
@@ -804,12 +869,20 @@ function enhanceReader() {
   if (id('mark-beats'))
     on(id('mark-beats'), 'click', () => marking(!$('.metre').classList.contains('marked')));
   function stopExercise(reset = true) {
+    clipSeq++;
+    clipWanted = false;
     if (!clip) return;
-    clip.pause();
+    const current = clip;
+    current.pause();
     cancelAnimationFrame(clipFrame);
     if (reset) {
-      clip.currentTime = startClip;
+      current.currentTime = startClip;
+      clipOffset = startClip;
+      clipRate = 1;
       clip = null;
+    } else {
+      if (current.readyState >= 1 && current.currentTime > 0) clipOffset = current.currentTime;
+      clipRate = current.playbackRate || clipRate;
     }
     id('hearbeats').classList.remove('playing');
     pressed(id('hearbeats'), false);
@@ -819,7 +892,7 @@ function enhanceReader() {
     lit = -1;
   }
   function stressTick() {
-    if (!clip || clip.paused) return;
+    if (!clip || !clipWanted || clip.paused) return;
     if (clip.currentTime >= endClip) {
       stopExercise();
       return;
@@ -831,32 +904,58 @@ function enhanceReader() {
     }
     clipFrame = requestAnimationFrame(stressTick);
   }
+  function playStress(seq, target) {
+    const source = sourceOf(target);
+    const startAt = clipOffset;
+    const rate = clipRate;
+    loadRecording(source)
+      .then((blobUrl) => {
+        if (seq !== clipSeq || !clipWanted || clip !== target) return null;
+        useRecording(target, blobUrl);
+        target.playbackRate = rate;
+        target.currentTime = startAt;
+        return target.play();
+      })
+      .then(
+        () => {
+          if (seq !== clipSeq || !clipWanted || clip !== target) return;
+          cancelAnimationFrame(clipFrame);
+          stressTick();
+        },
+        (error) => {
+          if (seq !== clipSeq || !clipWanted || clip !== target) return;
+          if (error?.name === 'AbortError') return;
+          stopExercise();
+          announce('This browser could not play the recording.');
+        },
+      );
+  }
   if (id('hearbeats'))
     on(id('hearbeats'), 'click', () => {
-      if (clip && !clip.paused) {
+      if (clip && (clipWanted || !clip.paused)) {
         stopExercise(false);
         return;
       }
       stopVoice(false);
+      stopExcerpt();
       if (!clip) {
         clip = id('audio-windhover');
         clip.playbackRate = 1;
-        clip.currentTime = startClip;
+        clipOffset = startClip;
+        clipRate = 1;
+      } else {
+        if (clip.readyState >= 1 && clip.currentTime > 0) clipOffset = clip.currentTime;
+        clipRate = clip.playbackRate || clipRate;
       }
+      clipWanted = true;
+      const target = clip;
+      const seq = ++clipSeq;
       marking(true);
       id('hearbeats').classList.add('playing');
       pressed(id('hearbeats'), true);
       $('.clip-label').textContent = tr('Pause');
       label(id('hearbeats'), tr('Pause these two lines'));
-      clip
-        .play()
-        .then(stressTick)
-        .catch((err) => {
-          if (err.name !== 'AbortError') {
-            stopExercise();
-            announce('This browser could not play the recording.');
-          }
-        });
+      playStress(seq, target);
     });
   function setFollow(state) {
     following = state;
@@ -937,6 +1036,9 @@ function enhanceReader() {
     refreshTime();
     frameId = requestAnimationFrame(loop);
   }
+  function playerActive() {
+    return !!(audio && (audioLoading ? audioWanted : !audio.paused));
+  }
   function syncButtons() {
     const reader = audio?.dataset.reader;
     id('voice-credit').textContent =
@@ -947,7 +1049,7 @@ function enhanceReader() {
         : chinese
           ? TW.passages.t226
           : 'Michael Maggs · English';
-    const playing = audio && !audio.paused;
+    const playing = playerActive();
     all('[data-track]').forEach((b) => {
       const live = !!(playing && b.dataset.track === selected);
       b.classList.toggle('playing', live);
@@ -968,6 +1070,9 @@ function enhanceReader() {
   }
   function stopVoice(returnFocus = false) {
     const focusBack = returnFocus && selected ? $('[data-track="' + selected + '"]') : null;
+    audioSeq++;
+    audioWanted = false;
+    audioLoading = false;
     if (audio) {
       audio.pause();
       audio.currentTime = 0;
@@ -981,38 +1086,63 @@ function enhanceReader() {
     player.hidden = true;
     if (focusBack) focusBack.focus({ preventScroll: true });
   }
-  function playVoice() {
-    stopExcerpt();
+  function pauseMain() {
+    audioSeq++;
+    audioWanted = false;
+    audioLoading = false;
+    if (audio) {
+      if (!audio.paused) audio.pause();
+      cancelAnimationFrame(frameId);
+    }
+    syncButtons();
+  }
+  function playMain() {
     if (!audio) return;
+    stopExcerpt();
     if (audio.ended) audio.currentTime = 0;
-    audio.playbackRate = +id('speed').value;
-    audio
-      .play()
-      .then(() => {
-        cancelAnimationFrame(frameId);
-        syncButtons();
-        loop();
+    audioWanted = true;
+    const target = audio;
+    const seq = ++audioSeq;
+    audioLoading = true;
+    syncButtons();
+    loadRecording(sourceOf(target))
+      .then((blobUrl) => {
+        if (seq !== audioSeq || !audioWanted || audio !== target) return null;
+        useRecording(target, blobUrl);
+        target.playbackRate = +id('speed').value;
+        return target.play();
       })
-      .catch((e) => {
-        if (e.name !== 'AbortError') {
+      .then(
+        () => {
+          if (seq !== audioSeq || !audioWanted || audio !== target) return;
+          audioLoading = false;
+          cancelAnimationFrame(frameId);
+          syncButtons();
+          loop();
+        },
+        (error) => {
+          if (seq !== audioSeq || audio !== target) return;
+          audioLoading = false;
+          if (error?.name === 'AbortError') {
+            syncButtons();
+            return;
+          }
           announce('This browser could not play the recording.');
           stopVoice();
-        }
-      });
-    syncButtons();
+        },
+      );
   }
   function selectTrack(b) {
     const key = b.dataset.track;
     stopExcerpt();
     stopExercise();
     if (key === selected) {
-      if (audio.paused) {
+      if (playerActive()) {
+        pauseMain();
+      } else {
         setFollow(true);
         refreshTime(true);
-        playVoice();
-      } else {
-        audio.pause();
-        syncButtons();
+        playMain();
       }
       return;
     }
@@ -1028,7 +1158,7 @@ function enhanceReader() {
     seek.style.setProperty('--pos', '0%');
     audio.currentTime = 0;
     refreshTime(true);
-    playVoice();
+    playMain();
   }
   all('[data-track]').forEach((b) => on(b, 'click', () => selectTrack(b)));
   all('#media audio').forEach((a) => {
@@ -1047,6 +1177,9 @@ function enhanceReader() {
     });
     on(a, 'ended', () => {
       if (a === audio) {
+        audioSeq++;
+        audioWanted = false;
+        audioLoading = false;
         syncButtons();
         clearLine();
         cancelAnimationFrame(frameId);
@@ -1057,12 +1190,11 @@ function enhanceReader() {
   });
   on(master, 'click', () => {
     if (!audio) return;
-    if (audio.paused) {
-      if (following) refreshTime(true);
-      playVoice();
+    if (playerActive()) {
+      pauseMain();
     } else {
-      audio.pause();
-      syncButtons();
+      if (following) refreshTime(true);
+      playMain();
     }
   });
   on(id('stop'), 'click', () => stopVoice(true));
@@ -1203,10 +1335,17 @@ function enhanceReader() {
   } catch {
     /* Storage is optional. */
   }
-  on(window, 'pagehide', () => {
+  on(window, 'pagehide', (event) => {
     stopExcerpt();
     stopExercise();
-    if (audio) audio.pause();
+    audioSeq++;
+    audioWanted = false;
+    audioLoading = false;
+    if (audio) {
+      if (!audio.paused) audio.pause();
+      syncButtons();
+    }
+    if (!event.persisted) releaseRecordings();
   });
 }
 enhanceReader();

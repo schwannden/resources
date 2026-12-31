@@ -7,18 +7,18 @@ export const DEFAULT_LOCALE: Locale = 'zh-TW';
 export const SITE_ORIGIN = 'https://resources.schwannden.com';
 
 export const SITE_NAME: Record<Locale, string> = {
-  'zh-TW': '行間',
-  en: 'Between the Lines',
+  'zh-TW': '資源庫',
+  en: 'Resources',
 };
 
 export const SITE_TAGLINE: Record<Locale, string> = {
-  'zh-TW': '閱讀與筆記',
-  en: 'Reading & Notes',
+  'zh-TW': '網頁應用與小工具',
+  en: 'Apps & widgets',
 };
 
 export const SITE_INTRO: Record<Locale, string> = {
-  'zh-TW': '我把喜歡的詩和閱讀筆記整理在這裡，邀你一邊聽，一邊讀。',
-  en: 'Here I share poems I love and my reading notes. Listen along as you read.',
+  'zh-TW': '這裡收錄我做的網頁應用和 HTML 小工具。挑一個，打開就能用。',
+  en: 'Explore the small web apps and HTML widgets I build. Open any of them right in your browser.',
 };
 
 export function isLocale(value: string): value is Locale {

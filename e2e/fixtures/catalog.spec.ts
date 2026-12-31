@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { messages } from '../../src/lib/messages';
+import { SITE_INTRO, SITE_NAME } from '../../src/lib/site';
 import { FIXTURE_URL, expectNoOverflow, guardExternal, waitForReactHydration } from './helpers';
 
 test.describe('fixture catalog', () => {
@@ -6,10 +8,9 @@ test.describe('fixture catalog', () => {
     const external = await guardExternal(page);
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW');
-    await expect(page.locator('h1')).toHaveText('行間');
-    await expect(page.locator('.home-hero__intro')).toHaveText(
-      '我把喜歡的詩和閱讀筆記整理在這裡，邀你一邊聽，一邊讀。',
-    );
+    await expect(page).toHaveTitle(messages['zh-TW'].homeTitle);
+    await expect(page.locator('h1')).toHaveText(SITE_NAME['zh-TW']);
+    await expect(page.locator('.home-hero__intro')).toHaveText(SITE_INTRO['zh-TW']);
     await expect(page.locator('.resource-grid .resource-card')).toHaveCount(3);
     expect(
       await page
@@ -30,7 +31,9 @@ test.describe('fixture catalog', () => {
 
     await page.goto('/en/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.locator('h1')).toHaveText('Between the Lines');
+    await expect(page).toHaveTitle(messages.en.homeTitle);
+    await expect(page.locator('h1')).toHaveText(SITE_NAME.en);
+    await expect(page.locator('.home-hero__intro')).toHaveText(SITE_INTRO.en);
     expect(
       await page
         .locator('.resource-grid .resource-card__title a')
@@ -67,7 +70,9 @@ test.describe('fixture catalog', () => {
 
     await page.locator('#catalog-search-input').fill('沒有這種東西');
     await expect(page.locator('#search-results .resource-card')).toHaveCount(0);
-    await expect(page.locator('.search-empty')).toContainText('沒有找到符合的資源');
+    await expect(page.locator('.search-empty')).toContainText(
+      messages['zh-TW'].searchNoResultsTitle,
+    );
     await page.locator('.search-empty button').click();
     await expect(page.locator('#search-results .resource-card')).toHaveCount(3);
 

@@ -4,6 +4,8 @@
 
 @source '../layouts/**/*.astro';
 @source '../components/**/*.{astro,tsx}';
+/* The SVG transform attribute in illustrations is unrelated to the transform utility. */
+@source not '../components/art';
 @source '../pages/**/*.astro';
 
 /* ---------------------------------------------------------------------------

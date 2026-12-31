@@ -15,6 +15,7 @@ export const RESERVED_RESOURCE_IDS = [
   'robots',
   'pagefind',
   '_astro',
+  'index',
 ] as const;
 
 export const RESOURCE_TYPES = [

@@ -1,168 +1,81 @@
----
-// Hand-drawn reading still life: an open book, a quill, a sprig and a low sun.
----
-
 <svg
   class="hero-art"
-  viewBox="0 0 520 460"
+  viewBox="0 0 520 366"
   fill="none"
+  stroke-linecap="round"
+  stroke-linejoin="round"
   aria-hidden="true"
   focusable="false"
   xmlns="http://www.w3.org/2000/svg"
 >
-  <circle cx="404" cy="112" r="70" fill="var(--site-gold, #8a6624)" opacity="0.12"></circle>
+  <circle cx="399" cy="96" r="73" fill="var(--site-gold)" opacity=".12" />
   <circle
-    cx="404"
-    cy="112"
-    r="70"
-    stroke="var(--site-gold, #8a6624)"
-    stroke-width="1.4"
-    stroke-dasharray="3 7"
-    stroke-linecap="round"
-    opacity="0.7"
-  ></circle>
+    cx="399"
+    cy="96"
+    r="73"
+    stroke="var(--site-gold)"
+    stroke-dasharray="2 7"
+    stroke-width="1.5"
+  />
+  <path d="M66 317Q257 331 465 308M172 337Q288 341 389 325" stroke="var(--site-rule-strong)" />
+  <path d="M65 55q3 17 19 19-16 2-19 19-2-17-19-19 17-2 19-19Z" fill="var(--site-gold)" />
+  <g stroke="var(--site-accent)" stroke-width="2">
+    <path d="M108 27v16m-8-8h16M466 180v16m-8-8h16M44 216v12m-6-6h12" />
+  </g>
 
-  <!-- sprig behind the book -->
-  <path
-    d="M74 388 C 48 344, 40 300, 62 250"
-    stroke="var(--site-moss, #3d5a47)"
-    stroke-width="2.2"
-    stroke-linecap="round"
-  ></path>
-  <path
-    d="M58 328 C 44 322, 34 308, 32 290 C 48 294, 58 306, 58 328 Z"
-    fill="var(--site-moss-soft, #e1e8db)"
-    stroke="var(--site-moss, #3d5a47)"
-    stroke-width="1.6"
-    stroke-linejoin="round"
-  ></path>
-  <path
-    d="M48 292 C 52 276, 66 264, 84 260 C 80 276, 68 288, 48 292 Z"
-    fill="var(--site-moss-soft, #e1e8db)"
-    stroke="var(--site-moss, #3d5a47)"
-    stroke-width="1.6"
-    stroke-linejoin="round"
-  ></path>
-  <path
-    d="M61 254 C 50 242, 46 226, 50 208 C 64 218, 70 234, 61 254 Z"
-    fill="var(--site-moss-soft, #e1e8db)"
-    stroke="var(--site-moss, #3d5a47)"
-    stroke-width="1.6"
-    stroke-linejoin="round"
-  ></path>
-  <circle cx="78" cy="242" r="4.2" fill="var(--site-accent, #9b2f21)"></circle>
-  <circle cx="90" cy="256" r="2.8" fill="var(--site-accent, #9b2f21)" opacity="0.8"></circle>
-
-  <!-- book cover peeking out behind the pages -->
-  <path
-    d="M74 262 C 124 234, 198 230, 252 262 C 306 230, 380 234, 436 262 L 426 396 C 380 370, 310 374, 252 408 C 194 374, 126 370, 86 396 Z"
-    fill="var(--site-moss, #3d5a47)"
-    opacity="0.9"
-  ></path>
-
-  <!-- pages -->
-  <path
-    d="M84 250 C 132 222, 198 220, 252 252 L 252 388 C 198 358, 134 356, 92 382 Z"
-    fill="var(--site-paper-raised, #fdf8ee)"
-    stroke="var(--site-ink, #201a15)"
-    stroke-width="2.4"
-    stroke-linejoin="round"
-  ></path>
-  <path
-    d="M252 252 C 306 220, 372 222, 424 250 L 418 382 C 376 356, 310 358, 252 388 Z"
-    fill="var(--site-paper-raised, #fdf8ee)"
-    stroke="var(--site-ink, #201a15)"
-    stroke-width="2.4"
-    stroke-linejoin="round"
-  ></path>
-  <path
-    d="M252 252 C 251 300, 251 344, 252 388"
-    stroke="var(--site-ink, #201a15)"
-    stroke-width="2.2"
-    stroke-linecap="round"
-  ></path>
-
-  <!-- a few lines of poem -->
-  <path
-    d="M112 280 C 140 268, 168 268, 198 278 M 112 301 C 142 289, 170 289, 202 299 M 112 322 C 136 312, 164 312, 190 320 M 112 343 C 132 334, 154 334, 170 340"
-    stroke="var(--site-ink-soft, #4c4035)"
-    stroke-width="2"
-    stroke-linecap="round"
-    opacity="0.75"
-  ></path>
-  <path
-    d="M300 278 C 330 268, 362 268, 394 278 M 300 299 C 330 289, 362 289, 396 299 M 304 320 C 328 311, 354 311, 380 319"
-    stroke="var(--site-ink-soft, #4c4035)"
-    stroke-width="2"
-    stroke-linecap="round"
-    opacity="0.75"
-  ></path>
-
-  <!-- ribbon bookmark -->
-  <path
-    d="M356 350 C 356 368, 356 388, 352 408 L 362 398 L 372 408 C 368 388, 368 368, 368 350 Z"
-    fill="var(--site-accent, #9b2f21)"
-  ></path>
-
-  <!-- quill resting across the right page -->
-  <path
-    d="M398 248 C 420 206, 444 156, 474 96"
-    stroke="var(--site-ink, #201a15)"
-    stroke-width="2.2"
-    stroke-linecap="round"
-  ></path>
-  <path
-    d="M456 130 C 434 148, 414 184, 398 236 C 422 226, 448 186, 470 112 Z"
-    fill="var(--site-moss-soft, #e1e8db)"
-    stroke="var(--site-moss, #3d5a47)"
-    stroke-width="1.8"
-    stroke-linejoin="round"
-  ></path>
-  <path
-    d="M414 206 C 428 184, 444 160, 462 128 M 424 214 C 438 192, 452 168, 466 138"
-    stroke="var(--site-moss, #3d5a47)"
-    stroke-width="1.4"
-    stroke-linecap="round"
-    opacity="0.7"
-  ></path>
-  <path
-    d="M398 248 L 388 270"
-    stroke="var(--site-ink, #201a15)"
-    stroke-width="2.2"
-    stroke-linecap="round"
-  ></path>
-  <circle cx="387" cy="273" r="3.2" fill="var(--site-accent, #9b2f21)"></circle>
-
-  <!-- hand-drawn ground hatching -->
-  <path
-    d="M104 412 C 176 434, 330 434, 418 408 M 132 424 C 196 440, 310 440, 380 422"
-    stroke="var(--site-rule-strong, #b7a586)"
-    stroke-width="1.6"
-    stroke-linecap="round"
-  ></path>
-  <path
-    d="M152 414 L 140 428 M 188 422 L 176 436 M 226 426 L 216 440 M 300 426 L 308 440 M 340 420 L 350 434 M 378 412 L 388 426"
-    stroke="var(--site-rule-strong, #b7a586)"
-    stroke-width="1.4"
-    stroke-linecap="round"
-  ></path>
-
-  <!-- small hand-drawn sparkles -->
-  <path
-    d="M122 146 L 122 164 M 113 155 L 131 155"
-    stroke="var(--site-accent, #9b2f21)"
-    stroke-width="1.8"
-    stroke-linecap="round"
-  ></path>
-  <path
-    d="M474 264 L 474 278 M 467 271 L 481 271"
-    stroke="var(--site-gold, #8a6624)"
-    stroke-width="1.8"
-    stroke-linecap="round"
-  ></path>
-  <path
-    d="M170 96 C 173 105, 178 110, 187 113 C 178 116, 173 121, 170 130 C 167 121, 162 116, 153 113 C 162 110, 167 105, 170 96 Z"
-    fill="var(--site-gold, #8a6624)"
-    opacity="0.75"
-  ></path>
+  <!-- Overlapping windows with a book, controls and a small calculator. -->
+  <g stroke="var(--site-ink)" stroke-width="2.5">
+    <g transform="rotate(-10 218 172)">
+      <rect x="85" y="61" width="296" height="218" rx="15" fill="var(--site-moss-soft)" />
+      <path d="M85 96h296" />
+      <circle cx="105" cy="79" r="4" fill="var(--site-moss)" stroke="none" />
+    </g>
+    <g transform="rotate(4 277 178)">
+      <rect x="115" y="79" width="300" height="222" rx="17" fill="var(--site-moss)" />
+      <rect x="108" y="69" width="300" height="222" rx="17" fill="var(--site-paper-raised)" />
+      <path d="M109 106h298" />
+      <g fill="var(--site-accent)" stroke="none">
+        <circle cx="130" cy="88" r="4.5" />
+        <circle cx="146" cy="88" r="4.5" opacity=".7" />
+        <circle cx="162" cy="88" r="4.5" opacity=".4" />
+      </g>
+      <path d="M200 88h156" stroke="var(--site-rule)" stroke-width="7" />
+      <rect
+        x="132"
+        y="130"
+        width="116"
+        height="136"
+        rx="10"
+        fill="var(--site-moss-soft)"
+        stroke="var(--site-moss)"
+      />
+      <path
+        d="M150 166q20-7 40 3 20-10 40-3v54q-20-7-40 3-20-10-40-3Z"
+        fill="var(--site-paper-raised)"
+      />
+      <path
+        d="M190 169v54m-30-43q10-2 19 1m-19 10q10-2 19 1m22-11q10-3 19-1m-19 12q8-3 19-1"
+        stroke-width="2"
+      />
+      <path d="M206 163v17l6-6 6 6v-17" stroke="var(--site-accent)" fill="var(--site-accent)" />
+      <rect x="269" y="130" width="114" height="58" rx="10" fill="var(--site-paper-deep)" />
+      <path d="M288 150h76m-76 18h76" />
+      <g fill="var(--site-paper-raised)">
+        <circle cx="309" cy="150" r="6" />
+        <circle cx="341" cy="168" r="6" />
+      </g>
+      <rect x="269" y="206" width="114" height="60" rx="10" stroke="var(--site-accent)" />
+      <path
+        d="M287 226h14m-7-7v14m-7 14h14m16-25 10 10m-10 0 10-10m-12 23h15m-15 6h15"
+        stroke="var(--site-accent)"
+        stroke-width="3"
+      />
+    </g>
+    <path
+      d="m362 239 74 37-32 7 16 33-17 8-16-33-19 25Z"
+      fill="var(--site-paper-raised)"
+      stroke-width="3.5"
+    />
+    <path d="m389 233 9-14m4 26 17-5m-64-19-6-14" stroke="var(--site-gold)" stroke-width="3" />
+  </g>
 </svg>

@@ -17,7 +17,7 @@ test.describe('analytics opt-in build', () => {
     const banner = page.locator('[data-analytics-consent]');
     await expect(banner).toBeVisible();
     await expect(banner).toContainText('允許分析');
-    await expect(banner).toContainText('不會傳送搜尋字詞或閱讀內容');
+    await expect(banner).toContainText('不會傳送搜尋字詞或頁面內容');
     expect(external).toEqual([]);
 
     await page.locator('[data-analytics-accept]').click();
@@ -43,7 +43,7 @@ test.describe('analytics opt-in build', () => {
     ]);
     const pageView = entries.find((entry) => entry[0] === 'event' && entry[1] === 'page_view');
     expect(pageView?.[2]).toEqual({
-      page_title: '行間 · 閱讀與筆記',
+      page_title: '資源庫 · Schwannden 的網頁應用與小工具',
       page_location: `${GA_URL}/`,
     });
     expect(
@@ -58,7 +58,7 @@ test.describe('analytics opt-in build', () => {
     const nextEntries = await dataLayerEntries(page);
     const nextView = nextEntries.find((entry) => entry[0] === 'event' && entry[1] === 'page_view');
     expect(nextView?.[2]).toMatchObject({
-      page_title: 'Search · Between the Lines',
+      page_title: 'Search · Resources',
       page_location: `${GA_URL}/en/search/`,
       page_referrer: `${GA_URL}/`,
     });
@@ -161,7 +161,7 @@ test.describe('analytics opt-in build', () => {
     await expect(banner).toBeVisible();
     await expect(banner).toContainText('Allow analytics');
     await expect(banner).toContainText('Decline');
-    await expect(banner).toContainText('Search terms and reading content are never sent.');
+    await expect(banner).toContainText('Search terms and page content are never sent.');
   });
 });
 

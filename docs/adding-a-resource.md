@@ -2,6 +2,31 @@
 
 A resource is a folder under `src/resources/`. The site discovers resource folders automatically; there is no central list to edit. A published folder contributes localized pages, cards, navigation, metadata, sitemap URLs, and (when thresholds are met) search and facet entries.
 
+## Host existing HTML or native markup
+
+For a self-contained HTML widget, copy the [Word Counter example](../test/fixtures/html-widget/resources/word-counter/) into `src/resources/`. Rename the folder and match its ID in the manifest. The site builds the page around the widget, so the widget needs no separate build or React dependency.
+
+```text
+src/resources/<id>/
+  resource.yaml
+  index.astro
+  widget.html
+```
+
+1. In `resource.yaml`, set `type: widget` or `application` and choose `embedded` or `standalone` for the layout. Supply a title and description in each supported language.
+2. Put the existing markup, CSS and JavaScript in `widget.html`. If you have fragments rather than a full document, wrap them in a small HTML document with inline styles and scripts. Avoid external dependencies and network requests.
+3. In `index.astro`, import the file as text and pass it to a sandboxed iframe. Do not inject it into the parent document.
+
+```astro
+---
+import widgetHtml from './widget.html?raw';
+---
+
+<iframe title="My widget" sandbox="allow-scripts" srcdoc={widgetHtml}></iframe>
+```
+
+`sandbox="allow-scripts"` lets the widget run its own scripts in an opaque origin. Give the frame a descriptive title, label inputs and announce results. The example passes its height to the parent, which checks the message source and bounds the value. For a native control that shares the site’s styling, put reviewed HTML, CSS and JavaScript directly in `index.astro`.
+
 ## Folder layout
 
 ```text
@@ -13,7 +38,7 @@ src/resources/<id>/
 public/assets/<id>/      optional static media served as-is (for example audio or images)
 ```
 
-The folder name `<id>` must be lowercase kebab-case (`a-z`, `0-9`, single hyphens) and match `id` in `resource.yaml`. These segments are reserved and cannot be used as resource ids: `en`, `tags`, `categories`, `search`, `assets`, `404`, `sitemap`, `robots`, `pagefind`, `_astro`.
+The folder name `<id>` must be lowercase kebab-case (`a-z`, `0-9`, single hyphens) and match `id` in `resource.yaml`. The site reserves `en`, `tags`, `categories`, `search`, `assets`, `404`, `sitemap`, `robots`, `pagefind`, `_astro` and `index`.
 
 ## `resource.yaml`
 
@@ -118,11 +143,11 @@ npm run build                # static production build into dist/
 npm run preview              # serve dist/ with trailing-slash redirects and 404 status
 npm run test                 # Vitest unit and integration tests (including fixture builds)
 npm run test:e2e             # build, check dist/ and run Playwright desktop/mobile
-npm run build:fixtures       # build discovery fixtures into .local/fixtures/
+npm run build:fixtures       # build discovery, GA and HTML widget fixtures into .local/fixtures/
 npm run test:e2e:fixtures    # build fixtures and run Playwright fixture tests
 npm run validate             # lint, format check, typecheck, tests and browser tests
 ```
 
-Fixture resources live in `test/fixtures/discovery/resources`, `test/fixtures/empty/resources` and `test/fixtures/invalid-slug/resources`. Tests for generic framework behavior live in `test/` and `e2e/site/`; fixture browser tests live in `e2e/fixtures/`. Resource source, styles, scripts and resource-specific tests are part of the same ESLint, Prettier and strict TypeScript checks; only literal content data under `src/resources/<id>/content/` and third-party assets under `public/assets/<id>/` are excluded from formatting.
+Fixture resources live in `test/fixtures/discovery/resources`, `test/fixtures/empty/resources`, `test/fixtures/invalid-slug/resources` and `test/fixtures/html-widget/resources`. The isolated HTML widget fixture uses an empty public directory, so it has no Poetry or other production assets; its build is written to `.local/fixtures/html-widget/dist` and served on port `4324` for its Playwright tests. Tests for generic framework behavior live in `test/` and `e2e/site/`; fixture browser tests live in `e2e/fixtures/`. Resource source, styles, scripts and resource-specific tests are part of the same ESLint, Prettier and strict TypeScript checks; only literal content data under `src/resources/<id>/content/` and third-party assets under `public/assets/<id>/` are excluded from formatting.
 
 Build inputs used by CI and the fixture scripts: `NEXT_PUBLIC_GA_ID` (optional GA4 opt-in), plus `RESOURCES_DIR`, `ASTRO_PUBLIC_DIR` and `ASTRO_OUT_DIR` for alternate source/output trees. Normal builds use `src/resources`, `public` and `dist`.

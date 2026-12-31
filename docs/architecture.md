@@ -1,6 +1,6 @@
 # Architecture
 
-[行間 · Between the Lines](https://resources.schwannden.com/) is a static, bilingual Traditional Chinese and English resource directory served by Cloudflare Worker `schwannden-resources`. The site is built with Astro as static HTML, with selective React islands and Tailwind CSS. Cloudflare Workers Static Assets serves `dist/`; there is no Worker script, server-side rendering, database or runtime secret.
+[Resources](https://resources.schwannden.com/) is a bilingual catalog of small web apps and HTML widgets. Each app owns its content and interactions. Astro builds the shared directory and localized pages as static HTML with optional React islands and Tailwind CSS. The Cloudflare Worker `schwannden-resources` serves `dist/` as static assets.
 
 ## Stack and source layout
 
@@ -56,6 +56,7 @@ The Poetry Reader is the first published resource (`src/resources/poetry/`). It 
 - `routes.ts` derives poet index and poem page routes from `content/poets.json` and `content/works.json`. Both languages receive the same nested structure, including `/poetry/hopkins/the-windhover/` and `/en/poetry/hopkins/the-windhover/`.
 - Each page includes static HTML for reading without JavaScript, language switches that preserve the current page, display modes for parallel English and Chinese, English-only or Chinese-only verse, and links to adjacent readings.
 - `reader.js` adds progressive interactions: theme, text size, spacing, line numbers and note underlines; audio playback with speed, seek, line following and manual scroll override; independent glossary note playback; zoomable galleries; timelines; and saved preferences in local storage when available. Recordings are not fetched eagerly: audio elements use `preload="none"` and play only from reader controls. `<noscript>` fallbacks expose direct links to the recordings.
+- The static host [returns full files for byte-range requests](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/#range-requests). The reader fetches only a requested track and waits for the small MP3 to finish downloading. A local blob URL gives the browser seekable audio for line following, rewinding, glossary clips and stress exercises. Controls share that download and keep their own playheads. The reader releases the blob URLs when the page is discarded.
 - The module uses its own local assets under `public/assets/poetry/`: recordings, responsive WebP and JPEG images, five web fonts, a favicon, credit notices and license texts. Fonts are declared in `reader.css` and stay local to the reader.
 
 Sources, edition citations, recording credits and rights statements are in [public/assets/poetry/THIRD-PARTY-NOTICES.md](../public/assets/poetry/THIRD-PARTY-NOTICES.md), served at `/assets/poetry/THIRD-PARTY-NOTICES.md`.

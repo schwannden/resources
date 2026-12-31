@@ -139,6 +139,8 @@ describe('folder helpers', () => {
     expect(isValidResourceFolder('-leading')).toBe(false);
     expect(isReservedResourceId('en')).toBe(true);
     expect(isReservedResourceId('search')).toBe(true);
+    expect(isReservedResourceId('index')).toBe(true);
+    expect(isValidResourceFolder('3d-viewer')).toBe(true);
     expect(isReservedResourceId('poetry')).toBe(false);
   });
 });

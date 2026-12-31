@@ -18,12 +18,16 @@ async function waitForRecording(page: Page, audioId: string) {
     .toBeGreaterThan(10);
 }
 
-async function offsetBelowHeader(page: Page, id: string) {
+async function citationAligned(page: Page, id: string) {
   return page.evaluate((elementId) => {
     const element = document.getElementById(elementId);
-    if (!element) return Number.NaN;
+    if (!element) return false;
     const header = document.getElementById('head')?.offsetHeight ?? 0;
-    return element.getBoundingClientRect().top - header;
+    const top = element.getBoundingClientRect().top;
+    const offset = top - header;
+    // The last section can be shorter than the viewport with the runner's fonts.
+    const atEnd = document.documentElement.scrollHeight - scrollY - innerHeight <= 1;
+    return offset >= 0 && top < innerHeight / 2 && (offset <= 40 || atEnd);
   }, id);
 }
 
@@ -83,12 +87,8 @@ test('poem citations lead to the poet sources and open external references', asy
     (url) => url.pathname === '/en/poetry/dickinson/' && url.hash === '#ed-sources',
   );
   await expect(page.locator('#ed-sources h2')).toHaveText('Behind the pages');
-  await expect
-    .poll(async () => {
-      const offset = await offsetBelowHeader(page, 'ed-sources');
-      return offset >= 0 && offset <= 40;
-    })
-    .toBe(true);
+  await expect.poll(() => citationAligned(page, 'ed-sources')).toBe(true);
+  await expect(page.locator('#ed-sources h2')).toBeInViewport({ ratio: 1 });
   const details = page.locator('#ed-sources details').first();
   await details.locator('summary').click();
   await expect.poll(() => details.evaluate((d) => (d as HTMLDetailsElement).open)).toBe(true);
@@ -109,12 +109,7 @@ test('poem citations lead to the poet sources and open external references', asy
   );
   const note = page.locator('#ref-windhover');
   await expect.poll(() => note.evaluate((d) => (d as HTMLDetailsElement).open)).toBe(true);
-  await expect
-    .poll(async () => {
-      const offset = await offsetBelowHeader(page, 'ref-windhover');
-      return offset >= 0 && offset <= 40;
-    })
-    .toBe(true);
+  await expect.poll(() => citationAligned(page, 'ref-windhover')).toBe(true);
   const reference = note.locator('a[href^="https://archive.org/"]').first();
   await expect(reference).toBeVisible();
   await expect(reference).toHaveAttribute('target', '_blank');

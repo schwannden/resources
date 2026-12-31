@@ -238,8 +238,22 @@ function enhanceReader() {
     if (!target) return;
     const details = target.closest('details');
     if (details && !details.open) details.open = true;
-    if (target.closest('main') && key !== reader.dataset.view)
-      requestAnimationFrame(() => jump(target, 16, 'instant'));
+    if (target.closest('main') && key !== reader.dataset.view) {
+      // Reflow above the citation can continue until the reader fonts are ready.
+      // Stop adjusting as soon as the reader interacts or chooses another link.
+      const pending = new AbortController();
+      for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange'])
+        on(window, event, () => pending.abort(), { once: true, signal: pending.signal });
+      const align = () => {
+        if (!pending.signal.aborted && location.hash.slice(1) === key) jump(target, 16, 'instant');
+      };
+      requestAnimationFrame(async () => {
+        align();
+        await document.fonts.ready;
+        align();
+        pending.abort();
+      });
+    }
   }
   on(window, 'hashchange', openFromAddress);
   openFromAddress();

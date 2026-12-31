@@ -27,6 +27,20 @@ async function audioPaused(page: Page) {
   );
 }
 
+// A line can enter the reading band before smooth scrolling or a wheel gesture ends.
+async function settledScrollY(page: Page) {
+  return page.evaluate(async () => {
+    let y = window.scrollY;
+    let stillFrames = 0;
+    while (stillFrames < 4) {
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      stillFrames = y === window.scrollY ? stillFrames + 1 : 0;
+      y = window.scrollY;
+    }
+    return y;
+  });
+}
+
 async function duration(page: Page) {
   return page.evaluate((selector) => {
     const audio = document.querySelector(selector) as HTMLAudioElement;
@@ -173,7 +187,7 @@ test('line following tracks the heard line and yields to manual scrolling', asyn
   await seekTo(page, 40);
   await expect(page.locator('.heard')).toHaveId('line-8');
   await expect.poll(() => heardInReadingBand(page)).toBe(true);
-  const scrollBeforeWheel = await page.evaluate(() => window.scrollY);
+  const scrollBeforeWheel = await settledScrollY(page);
   expect(scrollBeforeWheel).toBeGreaterThan(200);
 
   // Manual scrolling turns following off and the next seek must not drag the page.
@@ -181,13 +195,11 @@ test('line following tracks the heard line and yields to manual scrolling', asyn
   await page.mouse.wheel(0, -200);
   await expect(page.locator('#follow')).toHaveAttribute('aria-pressed', 'false');
   await expect.poll(() => page.evaluate(() => window.scrollY)).not.toBe(scrollBeforeWheel);
-  const scrollAfterWheel = await page.evaluate(() => window.scrollY);
+  const scrollAfterWheel = await settledScrollY(page);
   await seekTo(page, 15);
   await expect(page.locator('.heard')).toHaveId('line-3');
   // Only layout reflow (the heard-line highlight has a border) may nudge the scroll a few pixels.
-  await expect
-    .poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - scrollAfterWheel))
-    .toBeLessThanOrEqual(8);
+  expect(Math.abs((await settledScrollY(page)) - scrollAfterWheel)).toBeLessThanOrEqual(8);
   expect(await heardInReadingBand(page)).toBe(false);
 
   // Re-enabling following aligns the current line again.

@@ -1,0 +1,11 @@
+schema_version: 1
+id: aurora-widget
+type: widget
+layout: embedded
+status: published
+category: tools
+tags: [interactive, audio]
+locales:
+  en:
+    title: Aurora Prompt Widget
+    description: A small reading widget that draws a fresh prompt for your next sitting.

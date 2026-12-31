@@ -1,0 +1,15 @@
+schema_version: 1
+id: poetry
+type: application
+layout: immersive
+cover: ./assets/cover.webp
+status: published
+category: literature
+tags: [poetry, literature]
+locales:
+  zh-TW:
+    title: 英詩選讀
+    description: 讀赫伯特、狄金生與霍普金斯的二十七首詩。聽英語朗讀，逐行對照中文譯文，翻閱初版書影和手稿。
+  en:
+    title: The Poetry Reader
+    description: Listen to 27 poems by George Herbert, Emily Dickinson and Gerard Manley Hopkins. Read the English beside a Chinese translation and explore the manuscripts and early editions.

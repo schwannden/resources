@@ -1,0 +1,14 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import type { Seo } from '../lib/seo';
+
+interface Props {
+  seo: Seo;
+}
+
+const { seo } = Astro.props;
+---
+
+<BaseLayout seo={seo} themeColor="immersive">
+  <slot />
+</BaseLayout>

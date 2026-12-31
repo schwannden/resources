@@ -1,0 +1,25 @@
+---
+import { Image } from 'astro:assets';
+import CoverPlate from './CoverPlate.astro';
+import type { ResourceManifest } from '../lib/manifest';
+import { messages } from '../lib/messages';
+import { getCoverImage } from '../lib/registry';
+import type { Locale } from '../lib/site';
+
+interface Props {
+  resourceId: string;
+  title: string;
+  type: ResourceManifest['type'];
+  locale: Locale;
+  loading?: 'lazy' | 'eager';
+}
+
+const { resourceId, title, type, locale, loading = 'lazy' } = Astro.props;
+const cover = getCoverImage(resourceId);
+---
+
+{cover ? (
+  <Image src={cover} alt={messages[locale].coverAlt(title)} loading={loading} decoding="async" />
+) : (
+  <CoverPlate title={title} type={type} locale={locale} />
+)}

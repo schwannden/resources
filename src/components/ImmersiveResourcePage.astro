@@ -1,0 +1,20 @@
+---
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import ImmersiveLayout from '../layouts/ImmersiveLayout.astro';
+import { resolveResourcePage } from '../lib/resource-pages';
+import type { Locale } from '../lib/site';
+
+interface Props {
+  resourceId: string;
+  locale: Locale;
+  relativePath: string;
+  Component: AstroComponentFactory;
+}
+
+const { resourceId, locale, relativePath, Component } = Astro.props;
+const page = await resolveResourcePage(resourceId, locale, relativePath);
+---
+
+<ImmersiveLayout seo={page.seo}>
+  <Component locale={locale} path={page.relativePath} />
+</ImmersiveLayout>

@@ -1,0 +1,16 @@
+---
+interface Props {
+  locale: 'zh-TW' | 'en';
+  path: string;
+}
+
+const { locale, path } = Astro.props;
+---
+
+<article
+  data-fixture-resource="draft-journal"
+  data-fixture-locale={locale}
+  data-fixture-path={path || 'root'}
+>
+  <p>Draft fixture content must never reach a published build.</p>
+</article>

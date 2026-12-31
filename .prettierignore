@@ -1,0 +1,13 @@
+# Literal content data and third-party assets
+src/resources/poetry/content/
+public/assets/poetry/
+
+# Generated and installed output
+dist/
+.astro/
+.local/
+node_modules/
+test-results/
+playwright-report/
+coverage/
+package-lock.json

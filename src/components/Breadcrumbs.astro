@@ -1,0 +1,31 @@
+---
+import { messages } from '../lib/messages';
+import type { ResourceCrumb } from '../lib/resource-pages';
+import type { Locale } from '../lib/site';
+
+interface Props {
+  crumbs: ResourceCrumb[];
+  locale: Locale;
+}
+
+const { crumbs, locale } = Astro.props;
+---
+
+<nav class="breadcrumbs" aria-label={messages[locale].breadcrumbLabel}>
+  <ol class="breadcrumbs__list">
+    {crumbs.map((crumb, index) => (
+      <li class="breadcrumbs__item">
+        {crumb.href ? (
+          <a href={crumb.href}>{crumb.label}</a>
+        ) : (
+          <span aria-current="page">{crumb.label}</span>
+        )}
+        {index < crumbs.length - 1 && (
+          <span class="breadcrumbs__sep" aria-hidden="true">
+            /
+          </span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>

@@ -1,0 +1,53 @@
+---
+interface Props {
+  locale: 'zh-TW' | 'en';
+  path: string;
+}
+
+const { locale, path } = Astro.props;
+const isZh = locale === 'zh-TW';
+---
+
+<article
+  class="fixture-notes"
+  data-fixture-resource="field-notes"
+  data-fixture-locale={locale}
+  data-fixture-path={path || 'root'}
+>
+  {path === '' && (
+    <>
+      <p>
+        {isZh
+          ? '這是一組測試用的閱讀札記，用來示範靜態內容、巢狀路徑與雙語頁面。'
+          : 'This is a set of fixture reading notes used to exercise static content, nested paths and bilingual pages.'}
+      </p>
+      <blockquote class="fixture-notes__quote" lang="en">
+        <p>“What we call the beginning is often the end.”</p>
+      </blockquote>
+    </>
+  )}
+  {path === 'chapters/first-light' && (
+    <p>
+      {isZh
+        ? '第一道晨光落在紙頁上，聲音先於意思抵達。'
+        : 'First light falls on the page, and sound arrives before meaning does.'}
+    </p>
+  )}
+  {path === 'chapters/first-light/marginalia' && (
+    <p>
+      A pencilled note in the margin: read it once for sound, once for sense, and once for the
+      silence after the last line.
+    </p>
+  )}
+</article>
+
+<style>
+  .fixture-notes__quote {
+    margin: 1.5rem 0 0;
+    padding-inline-start: 1rem;
+    border-inline-start: 2px solid var(--site-accent, #9e2f23);
+    font-family: var(--site-font-reading, serif);
+    font-size: 1.15rem;
+    font-style: italic;
+  }
+</style>

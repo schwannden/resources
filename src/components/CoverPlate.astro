@@ -1,0 +1,19 @@
+---
+import type { ResourceManifest } from '../lib/manifest';
+import type { Locale } from '../lib/site';
+import { typeLabel } from '../lib/taxonomy';
+
+interface Props {
+  title: string;
+  type: ResourceManifest['type'];
+  locale: Locale;
+}
+
+const { title, type, locale } = Astro.props;
+const glyph = Array.from(title.trim())[0] ?? '·';
+---
+
+<div class="cover-plate" aria-hidden="true">
+  <span class="cover-plate__glyph">{glyph}</span>
+  <span class="cover-plate__caption">{typeLabel(type, locale)}</span>
+</div>

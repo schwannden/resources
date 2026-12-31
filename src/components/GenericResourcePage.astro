@@ -1,0 +1,99 @@
+---
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import Breadcrumbs from './Breadcrumbs.astro';
+import ResourceCover from './ResourceCover.astro';
+import EmbeddedLayout from '../layouts/EmbeddedLayout.astro';
+import StandaloneLayout from '../layouts/StandaloneLayout.astro';
+import { resourceCardData } from '../lib/card-view';
+import { messages } from '../lib/messages';
+import { resolveResourcePage } from '../lib/resource-pages';
+import type { Locale } from '../lib/site';
+
+interface Props {
+  resourceId: string;
+  locale: Locale;
+  relativePath: string;
+  Component: AstroComponentFactory;
+}
+
+const { resourceId, locale, relativePath, Component } = Astro.props;
+const page = await resolveResourcePage(resourceId, locale, relativePath);
+const { catalog, resource, cover } = page;
+const layout = resource.manifest.layout === 'embedded' ? 'embedded' : 'standalone';
+const Layout = layout === 'embedded' ? EmbeddedLayout : StandaloneLayout;
+const copy = messages[locale];
+const card = resourceCardData(catalog, resource, locale);
+---
+
+<Layout seo={page.seo} locale={locale} catalog={catalog}>
+  <article
+    class="resource-page"
+    data-resource-id={resource.id}
+    data-layout={layout}
+    data-resource-path={page.relativePath || 'root'}
+  >
+    <Breadcrumbs crumbs={page.crumbs} locale={locale} />
+    <header class="resource-header">
+      <p class="site-eyebrow">
+        {card.typeLabel}
+        {card.category && <> · {card.category.label}</>}
+      </p>
+      <h1 class="resource-header__title">{page.title}</h1>
+      <p class="resource-header__description">{page.description}</p>
+      {card.tags.length > 0 && (
+        <ul class="tag-list" aria-label={copy.resourceMetaTags}>
+          {card.tags.map((tag) => (
+            <li>
+              {tag.href ? (
+                <a class="tag" href={tag.href}>
+                  {tag.label}
+                </a>
+              ) : (
+                <span class="tag">{tag.label}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </header>
+
+    {layout === 'standalone' && cover && (
+      <figure class="resource-cover">
+        <ResourceCover
+          resourceId={resource.id}
+          title={page.title}
+          type={resource.manifest.type}
+          locale={locale}
+          loading="eager"
+        />
+      </figure>
+    )}
+
+    {page.subnav.length > 1 && (
+      <nav class="resource-subnav" aria-label={copy.resourceNavLabel}>
+        <ul class="resource-subnav__list">
+          {page.subnav.map((item) => (
+            <li>
+              <a
+                class="resource-subnav__link"
+                href={item.href}
+                aria-current={item.current ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    <div
+      class:list={[
+        'resource-content',
+        layout === 'embedded' ? 'resource-content--embedded' : 'resource-content--standalone',
+      ]}
+    >
+      <Component locale={locale} path={page.relativePath} />
+    </div>
+  </article>
+</Layout>

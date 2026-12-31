@@ -1,0 +1,9 @@
+schema_version: 1
+id: bad-slug
+type: widget
+layout: embedded
+status: published
+locales:
+  en:
+    title: Bad slug fixture
+    description: This folder name is not a valid resource slug and must fail the build.

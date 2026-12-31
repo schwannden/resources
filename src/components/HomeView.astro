@@ -1,0 +1,134 @@
+---
+import EditorialLayout from '../layouts/EditorialLayout.astro';
+import FeatureResourceCard from './FeatureResourceCard.astro';
+import ResourceCard from './ResourceCard.astro';
+import HeroArt from './art/HeroArt.astro';
+import SprigDivider from './art/SprigDivider.astro';
+import { HOME_PATHS, type Catalog } from '../lib/catalog';
+import { messages } from '../lib/messages';
+import { pageSeo } from '../lib/page-seo';
+import { SITE_INTRO, SITE_NAME, SITE_TAGLINE, type Locale } from '../lib/site';
+import { websiteJsonLd } from '../lib/structured-data';
+import { categoryLabel, tagLabel } from '../lib/taxonomy';
+import { localizePath } from '../lib/urls';
+
+interface Props {
+  catalog: Catalog;
+  locale: Locale;
+}
+
+const { catalog, locale } = Astro.props;
+const copy = messages[locale];
+const localeCatalog = catalog.byLocale[locale];
+const resources = localeCatalog.resources;
+
+const seo = pageSeo({
+  locale,
+  title: copy.homeTitle,
+  description: SITE_INTRO[locale],
+  canonicalPath: localizePath(locale, ''),
+  alternates: HOME_PATHS,
+  jsonLd: websiteJsonLd(locale),
+});
+
+const browseLinks: Array<{ href: string; label: string; hint: string }> = [];
+if (localeCatalog.searchEnabled) {
+  browseLinks.push({
+    href: localizePath(locale, 'search'),
+    label: copy.browseSearch,
+    hint: copy.browseSearchHint,
+  });
+}
+if (localeCatalog.categories.length > 0) {
+  browseLinks.push({
+    href: localizePath(locale, 'categories'),
+    label: copy.browseCategories,
+    hint: localeCatalog.categories
+      .map((entry) => `${categoryLabel(entry.key, locale)} (${entry.resources.length})`)
+      .join(' · '),
+  });
+}
+if (localeCatalog.tags.length > 0) {
+  browseLinks.push({
+    href: localizePath(locale, 'tags'),
+    label: copy.browseTags,
+    hint: localeCatalog.tags
+      .map((entry) => `${tagLabel(entry.key, locale)} (${entry.resources.length})`)
+      .join(' · '),
+  });
+}
+
+const directoryHeading = resources.length === 1 ? copy.featuredLabel : copy.directoryHeading;
+---
+
+<EditorialLayout seo={seo} locale={locale} catalog={catalog} current="home">
+  <div data-home-locale={locale}>
+    <section class="home-hero">
+      <div class="home-hero__copy">
+        <p class="site-eyebrow">{copy.homeEyebrow}</p>
+        <h1 class="home-hero__title">{SITE_NAME[locale]}</h1>
+        <p class="home-hero__tagline">{SITE_TAGLINE[locale]}</p>
+        <p class="home-hero__intro">{SITE_INTRO[locale]}</p>
+      </div>
+      <div class="home-hero__art">
+        <HeroArt />
+      </div>
+    </section>
+
+    <section class="home-directory" aria-labelledby="directory-heading">
+      <div class="section-heading">
+        <h2 id="directory-heading" class="section-heading__title">
+          {directoryHeading}
+        </h2>
+        {resources.length > 1 && (
+          <p class="section-heading__note">{copy.directoryCount(resources.length)}</p>
+        )}
+      </div>
+
+      {resources.length === 0 && (
+        <div class="empty-state">
+          <SprigDivider class="sprig-divider" />
+          <h3 class="empty-state__title">{copy.emptyTitle}</h3>
+          <p class="empty-state__body">{copy.emptyBody}</p>
+        </div>
+      )}
+
+      {resources.length === 1 && resources[0] && (
+        <FeatureResourceCard catalog={catalog} resource={resources[0]} locale={locale} />
+      )}
+
+      {resources.length > 1 && (
+        <ul class="resource-grid">
+          {resources.map((resource) => (
+            <li>
+              <ResourceCard catalog={catalog} resource={resource} locale={locale} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+
+    {browseLinks.length > 0 && (
+      <section class="home-browse" aria-labelledby="browse-heading">
+        <div class="section-heading">
+          <h2 id="browse-heading" class="section-heading__title">
+            {copy.browseHeading}
+          </h2>
+        </div>
+        <ul class="browse-grid">
+          {browseLinks.map((link) => (
+            <li>
+              <a class="browse-card" href={link.href}>
+                <span class="browse-card__label">{link.label}</span>
+                <span class="browse-card__hint">{link.hint}</span>
+                <span class="browse-card__arrow" aria-hidden="true">
+                  →
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+</EditorialLayout>

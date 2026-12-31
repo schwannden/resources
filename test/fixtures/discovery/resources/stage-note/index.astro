@@ -1,0 +1,136 @@
+---
+interface Props {
+  locale: 'zh-TW' | 'en';
+  path: string;
+}
+
+const { locale, path } = Astro.props;
+const isZh = locale === 'zh-TW';
+const homeHref = isZh ? '/' : '/en/';
+---
+
+<main
+  class="stage-note"
+  data-fixture-resource="stage-note"
+  data-fixture-locale={locale}
+  data-fixture-path={path || 'root'}
+>
+  <nav class="stage-note__nav" aria-label={isZh ? '範例導覽' : 'Example navigation'}>
+    <a href={homeHref}>{isZh ? '← 返回目錄' : '← Back to the directory'}</a>
+  </nav>
+  <p class="stage-note__eyebrow">{isZh ? '沉浸式範例' : 'Immersive fixture'}</p>
+  <h1>{isZh ? '舞台備忘' : 'Stage Note'}</h1>
+  <p class="stage-note__lede">
+    {isZh
+      ? '這個頁面完全由資源自己掌控：標題、主要內容、導覽與返回連結都在這裡，網站不加上任何外框。'
+      : 'This page is owned entirely by the resource: its heading, main area, navigation and return link all live here, with no site chrome added around it.'}
+  </p>
+  <div class="stage-note__control">
+    <button type="button" data-testid="stage-counter">
+      {isZh ? '按一下，記一次呼吸' : 'Click to count a breath'}
+    </button>
+    <p aria-live="polite">
+      <span>{isZh ? '呼吸次數：' : 'Breaths counted: '}</span>
+      <span data-testid="stage-count">0</span>
+    </p>
+  </div>
+  <p class="stage-note__meta">
+    <span>locale: {locale}</span>
+    <span>path: {path || '(root)'}</span>
+  </p>
+</main>
+
+<style is:global>
+  body {
+    margin: 0;
+  }
+</style>
+
+<style>
+  .stage-note {
+    min-height: 100vh;
+    margin: 0;
+    padding: clamp(2rem, 6vw, 5rem);
+    background: #10141c;
+    color: #eef1f6;
+    font-family: Georgia, 'Times New Roman', serif;
+    display: grid;
+    align-content: start;
+    gap: 1.5rem;
+  }
+
+  .stage-note__nav a {
+    color: #f1c27d;
+    text-decoration: none;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.9rem;
+  }
+
+  .stage-note__eyebrow {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #9fb3c8;
+  }
+
+  .stage-note h1 {
+    margin: 0;
+    font-size: clamp(2.6rem, 8vw, 5rem);
+    font-weight: 400;
+    line-height: 1.05;
+  }
+
+  .stage-note__lede {
+    max-width: 46ch;
+    margin: 0;
+    font-size: 1.15rem;
+    line-height: 1.7;
+    color: #d7dee8;
+  }
+
+  .stage-note__control {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+  }
+
+  .stage-note__control button {
+    border: 1px solid #f1c27d;
+    border-radius: 999px;
+    background: transparent;
+    color: #f1c27d;
+    padding: 0.6rem 1.15rem;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .stage-note__control p {
+    margin: 0;
+  }
+
+  .stage-note__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.8rem;
+    color: #8fa1b5;
+  }
+</style>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-testid="stage-counter"]');
+  const output = document.querySelector<HTMLElement>('[data-testid="stage-count"]');
+  if (button && output) {
+    let count = 0;
+    button.addEventListener('click', () => {
+      count += 1;
+      output.textContent = String(count);
+    });
+  }
+</script>

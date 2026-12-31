@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build output and generated caches
+dist/
+.astro/
+.local/
+.wrangler/
+.vercel/
+
+# Test output
+test-results/
+playwright-report/
+blob-report/
+coverage/
+
+# Local environment and secrets
+.env
+.env.*
+.dev.vars*
+
+# Editor and OS noise
+.DS_Store
+*.tsbuildinfo
+npm-debug.log*

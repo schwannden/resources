@@ -1,0 +1,57 @@
+---
+import BrandMark from './art/BrandMark.astro';
+import type { Catalog } from '../lib/catalog';
+import { messages } from '../lib/messages';
+import { buildNavLinks, localeSwitchLink, type NavKey } from '../lib/navigation';
+import type { Seo } from '../lib/seo';
+import { SITE_NAME, SITE_TAGLINE, type Locale } from '../lib/site';
+import { localizePath } from '../lib/urls';
+
+interface Props {
+  locale: Locale;
+  catalog: Catalog;
+  current?: NavKey;
+  seo: Seo;
+}
+
+const { locale, catalog, current, seo } = Astro.props;
+const copy = messages[locale];
+const links = buildNavLinks(catalog.byLocale[locale]);
+const switchLink = localeSwitchLink(seo, locale);
+const homeHref = localizePath(locale, '');
+---
+
+<header class="site-header">
+  <div class="site-header__inner mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-5 py-3.5 sm:px-8">
+    <a class="site-brand" href={homeHref}>
+      <BrandMark class="site-brand__mark" />
+      <span class="site-brand__text">
+        <span class="site-brand__name">{SITE_NAME[locale]}</span>
+        <span class="site-brand__tagline">{SITE_TAGLINE[locale]}</span>
+      </span>
+    </a>
+    <nav class="site-nav" aria-label={copy.primaryNav}>
+      <ul class="site-nav__list">
+        {links.map((link) => (
+          <li>
+            <a
+              class="site-nav__link"
+              href={link.href}
+              aria-current={current === link.key ? 'page' : undefined}
+            >
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <a
+      class="site-lang"
+      href={switchLink.href}
+      lang={switchLink.lang}
+      hreflang={switchLink.hreflang}
+    >
+      {switchLink.label}
+    </a>
+  </div>
+</header>

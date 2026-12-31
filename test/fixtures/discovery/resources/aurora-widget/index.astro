@@ -1,0 +1,67 @@
+---
+import { PromptPicker } from './components/PromptPicker';
+
+interface Props {
+  locale: 'zh-TW' | 'en';
+  path: string;
+}
+
+const { locale, path } = Astro.props;
+const prompts = [
+  'Read the first line aloud, then wait for a breath before the second.',
+  'Notice one word that carries the whole stanza’s weight.',
+  'Copy a single line by hand and watch where your pen slows down.',
+];
+---
+
+<div
+  class="fixture-widget"
+  data-fixture-resource="aurora-widget"
+  data-fixture-locale={locale}
+  data-fixture-path={path || 'root'}
+>
+  <PromptPicker prompts={prompts} buttonLabel="Another prompt" client:load />
+  <noscript>
+    <p>JavaScript is off. Here are all three prompts:</p>
+    <ul>
+      {prompts.map((prompt) => (
+        <li>{prompt}</li>
+      ))}
+    </ul>
+  </noscript>
+</div>
+
+<style>
+  .fixture-widget {
+    border: 1px solid var(--site-rule, #d8cbb4);
+    border-radius: 14px;
+    background: var(--site-paper-raised, #fffaf0);
+    padding: 1.5rem;
+  }
+
+  .fixture-widget :global(.prompt-picker__eyebrow) {
+    margin: 0 0 0.5rem;
+    font-family: var(--site-font-ui, sans-serif);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--site-ink-soft, #4a4038);
+  }
+
+  .fixture-widget :global(.prompt-picker__value) {
+    margin: 0 0 1rem;
+    font-family: var(--site-font-reading, serif);
+    font-size: 1.2rem;
+    line-height: 1.6;
+  }
+
+  .fixture-widget :global(.prompt-picker__button) {
+    border: 1px solid var(--site-accent, #9e2f23);
+    border-radius: 999px;
+    background: var(--site-accent, #9e2f23);
+    color: var(--site-paper-raised, #fffaf0);
+    padding: 0.55rem 1.1rem;
+    font: inherit;
+    cursor: pointer;
+  }
+</style>

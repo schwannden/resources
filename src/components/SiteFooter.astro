@@ -1,0 +1,36 @@
+---
+import BrandMark from './art/BrandMark.astro';
+import { messages } from '../lib/messages';
+import { SITE_NAME, type Locale } from '../lib/site';
+import { localizePath } from '../lib/urls';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = messages[locale];
+const homeHref = localizePath(locale, '');
+---
+
+<footer class="site-footer">
+  <div class="site-footer__inner mx-auto flex w-full max-w-6xl flex-wrap items-start justify-between gap-6 px-5 py-10 sm:px-8">
+    <div class="site-footer__brand">
+      <BrandMark class="site-footer__mark" />
+      <div>
+        <p class="site-footer__name">{SITE_NAME[locale]}</p>
+        <p class="site-footer__tagline">{copy.footerTagline}</p>
+      </div>
+    </div>
+    <nav aria-label={copy.footerNavLabel}>
+      <ul class="site-footer__links">
+        <li>
+          <a href={homeHref}>{copy.home}</a>
+        </li>
+        <li>
+          <a href="/sitemap.xml">{copy.sitemap}</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</footer>

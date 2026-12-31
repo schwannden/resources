@@ -1,0 +1,60 @@
+---
+import ResourceCover from './ResourceCover.astro';
+import { resourceCardData } from '../lib/card-view';
+import type { Catalog, CatalogResource } from '../lib/catalog';
+import { messages } from '../lib/messages';
+import type { Locale } from '../lib/site';
+
+interface Props {
+  catalog: Catalog;
+  resource: CatalogResource;
+  locale: Locale;
+}
+
+const { catalog, resource, locale } = Astro.props;
+const card = resourceCardData(catalog, resource, locale);
+const copy = messages[locale];
+---
+
+<article class="feature-card" data-resource-id={card.id}>
+  <a class="feature-card__media" href={card.href} tabindex="-1" aria-hidden="true">
+    <ResourceCover
+      resourceId={card.id}
+      title={card.title}
+      type={resource.manifest.type}
+      locale={locale}
+      loading="eager"
+    />
+  </a>
+  <div class="feature-card__body">
+    <p class="site-eyebrow site-eyebrow--plain">
+      {copy.featuredLabel} · {card.typeLabel}
+      {card.category && <> · {card.category.label}</>}
+    </p>
+    <h3 class="feature-card__title">
+      <a href={card.href}>{card.title}</a>
+    </h3>
+    <p class="feature-card__description">{card.description}</p>
+    {card.tags.length > 0 && (
+      <ul class="tag-list" aria-label={copy.resourceMetaTags}>
+        {card.tags.map((tag) => (
+          <li>
+            {tag.href ? (
+              <a class="tag" href={tag.href}>
+                {tag.label}
+              </a>
+            ) : (
+              <span class="tag">{tag.label}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    )}
+    <a class="button-link" href={card.href} tabindex="-1" aria-hidden="true">
+      {copy.featuredAction}
+      <span class="button-link__arrow" aria-hidden="true">
+        →
+      </span>
+    </a>
+  </div>
+</article>

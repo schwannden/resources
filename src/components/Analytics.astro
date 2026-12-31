@@ -1,0 +1,14 @@
+---
+import AnalyticsConsent from './AnalyticsConsent.astro';
+import { parseGaId } from '../lib/analytics';
+import type { Locale } from '../lib/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const gaId = parseGaId(process.env.NEXT_PUBLIC_GA_ID);
+---
+
+{gaId && <AnalyticsConsent gaId={gaId} locale={locale} />}

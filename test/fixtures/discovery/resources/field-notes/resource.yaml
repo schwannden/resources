@@ -1,0 +1,15 @@
+schema_version: 1
+id: field-notes
+type: collection
+layout: standalone
+status: published
+category: literature
+tags: [poetry, notes]
+cover: ./assets/cover.png
+locales:
+  zh-TW:
+    title: 田野筆記
+    description: 五篇短小的閱讀札記，從一首詩的聲響出發，記錄字句在頁邊留下的痕跡。
+  en:
+    title: Field Notes
+    description: Five short reading notes that begin with the sound of a poem and follow what lingers in the margin.

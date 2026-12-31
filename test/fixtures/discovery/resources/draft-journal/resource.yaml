@@ -1,0 +1,15 @@
+schema_version: 1
+id: draft-journal
+type: document
+layout: standalone
+status: draft
+category: literature
+tags: [poetry]
+cover: ./assets/cover.png
+locales:
+  zh-TW:
+    title: 未公開的日記
+    description: 這是一篇草稿，不應出現在任何公開路由、導覽、搜尋或網站地圖中。
+  en:
+    title: Unpublished Journal
+    description: This draft must not appear in public routes, navigation, search or the sitemap.

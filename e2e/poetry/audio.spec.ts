@@ -144,6 +144,27 @@ async function settleFrames(page: Page) {
   );
 }
 
+async function recordPlays(page: Page) {
+  await page.addInitScript(() => {
+    const plays: Array<{ time: number; rate: number; detached: boolean }> = [];
+    const original = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+      plays.push({ time: this.currentTime, rate: this.playbackRate, detached: !this.isConnected });
+      return original.call(this);
+    };
+    Object.assign(window, { __mediaPlays: plays });
+  });
+  return () =>
+    page.evaluate(
+      () =>
+        (
+          window as unknown as {
+            __mediaPlays: Array<{ time: number; rate: number; detached: boolean }>;
+          }
+        ).__mediaPlays,
+    );
+}
+
 // The heard line should stay above the fixed player and below the sticky header.
 async function heardInReadingBand(page: Page) {
   return page.evaluate(() => {
@@ -344,6 +365,7 @@ test('Chinese player labels, stop closes the player and restores focus to Listen
 test('full 200 responses without byte ranges stay seekable and reuse one fetch', async ({
   page,
 }) => {
+  const plays = await recordPlays(page);
   const mp3 = await fullMp3Response(page);
   await page.goto('/en/poetry/hopkins/the-windhover/');
   await playWindhover(page);
@@ -366,13 +388,14 @@ test('full 200 responses without byte ranges stay seekable and reuse one fetch',
   await page.locator('#speed').selectOption('1.5');
   await page.locator('#line-1 .gloss').first().click();
   const hear = page.locator('#note-list article.selected .hear-word');
-  const started = Date.now();
   await hear.click();
   await expect(hear).toHaveAttribute('aria-pressed', 'true');
-  await expect(hear).toHaveAttribute('aria-pressed', 'false', { timeout: 6000 });
-  const elapsed = Date.now() - started;
-  expect(elapsed).toBeGreaterThan(1500);
-  expect(elapsed).toBeLessThan(3800);
+  await expect.poll(async () => (await plays()).filter((play) => play.detached).length).toBe(1);
+  const excerpt = (await plays()).find((play) => play.detached);
+  expect(excerpt?.time ?? 0).toBeCloseTo(3.18, 2);
+  expect(excerpt?.rate).toBe(1.5);
+  await hear.click();
+  await expect(hear).toHaveAttribute('aria-pressed', 'false');
   expect(mp3.requests).toBe(1);
 });
 
@@ -485,6 +508,7 @@ test('stopping a pending recording prevents playback when it arrives', async ({ 
 test('closing the glossary while an excerpt is loading cancels it and reuses the fetch', async ({
   page,
 }) => {
+  const plays = await recordPlays(page);
   const mp3 = await gateMp3(page);
   await page.goto('/en/poetry/hopkins/the-windhover/');
   await page.evaluate(() => {
@@ -506,18 +530,20 @@ test('closing the glossary while an excerpt is loading cancels it and reuses the
   await mp3.settled;
   await settleFrames(page);
   await expect(page.locator('#note-list .hear-word.playing')).toHaveCount(0);
+  expect(await plays()).toEqual([]);
   expect(await audioPaused(page)).toBe(true);
   await expect(page.locator(AUDIO)).toHaveAttribute('src', '/assets/poetry/windhover.mp3');
 
   await page.locator('#line-1 .gloss').first().click();
   const again = page.locator('#note-list article.selected .hear-word');
-  const started = Date.now();
   await again.click();
   await expect(again).toHaveAttribute('aria-pressed', 'true');
-  await expect(again).toHaveAttribute('aria-pressed', 'false', { timeout: 6000 });
-  const elapsed = Date.now() - started;
-  expect(elapsed).toBeGreaterThan(1500);
-  expect(elapsed).toBeLessThan(3800);
+  await expect.poll(async () => (await plays()).filter((play) => play.detached).length).toBe(1);
+  const excerpt = (await plays()).find((play) => play.detached);
+  expect(excerpt?.time ?? 0).toBeCloseTo(3.18, 2);
+  expect(excerpt?.rate).toBe(1.5);
+  await again.click();
+  await expect(again).toHaveAttribute('aria-pressed', 'false');
   expect(mp3.state.requests).toBe(1);
 });
 

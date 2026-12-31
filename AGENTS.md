@@ -1,6 +1,6 @@
 # Repository guidance
 
-This repository is the production source for the personal resource directory [行間 · Between the Lines](https://resources.schwannden.com/), served by Cloudflare Worker `schwannden-resources`. Preserve the public origin `https://resources.schwannden.com`, Traditional Chinese at `/` with English at `/en/`, trailing-slash directory routes, the real `404.html` response and the immersive Poetry reader.
+This repository hosts [Resources](https://resources.schwannden.com/), a bilingual catalog of web apps and HTML widgets served by Cloudflare Worker `schwannden-resources`. Keep the directory independent of individual apps. Preserve the public origin, Traditional Chinese at `/` with English at `/en/`, trailing-slash directory routes, the real `404.html` response and existing app links.
 
 ## What to edit
 

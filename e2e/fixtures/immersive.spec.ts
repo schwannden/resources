@@ -80,7 +80,7 @@ test.describe('immersive resource', () => {
       await expect(page.locator('.site-root')).toHaveCount(0);
       await page.locator('.stage-note__nav a').click();
       await expect(page).toHaveURL(/\/$/);
-      await expect(page.locator('h1')).toHaveText('行間');
+      await expect(page.locator('h1')).toHaveText('資源庫');
     } finally {
       await context.close();
     }

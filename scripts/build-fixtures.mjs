@@ -10,12 +10,23 @@ const builds = [
   {
     name: 'discovery',
     outDir: './.local/fixtures/discovery/dist',
+    resourcesDir: './test/fixtures/discovery/resources',
+    publicDir: './test/fixtures/discovery/public',
     gaId: '',
   },
   {
     name: 'discovery with GA opt-in',
     outDir: './.local/fixtures/ga/dist',
+    resourcesDir: './test/fixtures/discovery/resources',
+    publicDir: './test/fixtures/discovery/public',
     gaId: 'G-TESTFIXTURE1',
+  },
+  {
+    name: 'html-widget',
+    outDir: './.local/fixtures/html-widget/dist',
+    resourcesDir: './test/fixtures/html-widget/resources',
+    publicDir: './test/fixtures/empty/public',
+    gaId: '',
   },
 ];
 
@@ -28,8 +39,8 @@ for (const build of builds) {
     stdio: 'inherit',
     env: {
       ...process.env,
-      RESOURCES_DIR: './test/fixtures/discovery/resources',
-      ASTRO_PUBLIC_DIR: './test/fixtures/discovery/public',
+      RESOURCES_DIR: build.resourcesDir,
+      ASTRO_PUBLIC_DIR: build.publicDir,
       ASTRO_OUT_DIR: build.outDir,
       NEXT_PUBLIC_GA_ID: build.gaId,
       ASTRO_TELEMETRY_DISABLED: '1',

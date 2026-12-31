@@ -33,7 +33,7 @@ npm run preview
 | `npm test`                  | Run Vitest once                                                                                       |
 | `npm run check:dist`        | Verify build output shape, metadata, links, sitemap and resource rules                                |
 | `npm run test:e2e`          | Build, run `check:dist` and run Playwright against the production build                               |
-| `npm run build:fixtures`    | Build the discovery and GA opt-in fixture sites into `.local/fixtures/`                               |
+| `npm run build:fixtures`    | Build the discovery, GA opt-in and HTML widget fixture sites into `.local/fixtures/`                  |
 | `npm run test:e2e:fixtures` | Build fixtures and run Playwright against them                                                        |
 | `npm run validate`          | Run lint, format check, typecheck, tests, production browser tests and fixture browser tests in order |
 
@@ -47,7 +47,7 @@ npm run preview
 - `eslint.config.mjs`: JavaScript and TypeScript recommended rules, Astro recommended rules, React Hooks rules and browser plus Node globals.
 - `vitest.config.ts`: Node environment, non-watch, tests matching `test/**/*.test.ts`, sequential files with a 120-second timeout.
 - `playwright.config.ts`: runs desktop Chrome (`1280×900`) and Pixel 7 projects against the local preview server on `127.0.0.1:4321`; tests live in `e2e/` excluding `e2e/fixtures/`.
-- `playwright.fixtures.config.ts`: runs desktop and mobile projects against fixture preview servers on ports `4322` and `4323`.
+- `playwright.fixtures.config.ts`: runs desktop and mobile projects against fixture preview servers on ports `4322`, `4323` and `4324`.
 - `wrangler.json`: Worker name, compatibility date `2026-12-01`, disabled `workers_dev` and preview URLs, and static asset handling for `./dist`.
 - `checks.json`: production route, status and MIME checks verified by the release workflow.
 

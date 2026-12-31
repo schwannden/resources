@@ -11,7 +11,7 @@ Run `npm run validate` after [setup](development.md). It stops at the first fail
 | `npm run build`             | One Astro production build into `dist/`                   |
 | `npm run check:dist`        | Inspection of the built `dist/` output                    |
 | `npm run test:e2e`          | Build, `check:dist` and Playwright against the built site |
-| `npm run build:fixtures`    | Two fixture builds into `.local/fixtures/`                |
+| `npm run build:fixtures`    | Three fixture builds into `.local/fixtures/`              |
 | `npm run test:e2e:fixtures` | Fixture build and Playwright fixture tests                |
 
 ## Output checks
@@ -38,7 +38,7 @@ Run `npm run validate` after [setup](development.md). It stops at the first fail
 Playwright covers desktop Chrome (`1280×900`) and Pixel 7 projects.
 
 - Production tests in `e2e/` run against the local preview server (`scripts/preview.mjs`), which serves the built `dist/` at `http://127.0.0.1:4321`. `npm run test:e2e` builds and runs `check:dist` first. Failure screenshots and traces are written under ignored `test-results/production/`.
-- Fixture tests in `e2e/fixtures/` run against two local preview servers built by `scripts/build-fixtures.mjs`: the discovery fixture on port `4322` and the discovery fixture built with a test GA measurement ID on port `4323`. Both use `test/fixtures/discovery` resources and public files; `test/fixtures/invalid-slug` covers invalid input at build time. Failure output is written under ignored `test-results/fixtures/`.
+- Fixture tests in `e2e/fixtures/` use the discovery fixture on port `4322`, the same catalog with a test GA measurement ID on port `4323` and an independent single-file HTML widget on port `4324`. The widget tests check the English-only route, sandboxed interaction, sitemap and isolation from other apps. Failure output goes under ignored `test-results/fixtures/`.
 
 ## Release verification
 

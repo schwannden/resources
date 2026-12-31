@@ -1,6 +1,6 @@
 # Content, brand and licensing boundaries
 
-The [MIT License](LICENSE) covers the website's reusable source code, build configuration, scripts and tests. It does not grant rights to reuse the 行間 / Between the Lines name, brand marks, logo, favicon, social preview image, site copy, editorial notes, poetry selections, translations, recordings, artwork, facsimiles or other content.
+The [MIT License](LICENSE) covers the website's reusable source code, build configuration, scripts and tests. It does not grant rights to reuse the site's branding, logo, favicon, social preview image, site copy, editorial notes, poetry selections, translations, recordings, artwork, facsimiles or other content.
 
 Rights to publicly distribute the material included in this repository through this site, including the audio recordings and the Traditional Chinese translations, have been confirmed for publication. Public visibility does not grant a royalty-free or other reuse license for the brand, artwork, recordings, poetry, translations, notes, glossary, commentary or other editorial material.
 

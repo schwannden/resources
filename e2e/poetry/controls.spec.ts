@@ -41,12 +41,18 @@ test('stress controls mark beats and follow them through the two-line excerpt', 
   await expect(page.locator('.metre')).not.toHaveClass(/marked/);
   await expect(markButton.locator('span')).toHaveText('Show stresses');
 
-  const liveBeat = () =>
-    page.evaluate(() =>
-      Array.from(document.querySelectorAll('.beat-line b')).indexOf(
-        document.querySelector('.beat-line b.live') as Element,
-      ),
-    );
+  // A beat can begin and end between two browser test polls. Record the actual highlights.
+  const firstBeats = await page.evaluateHandle(() => {
+    const beats = Array.from(document.querySelectorAll('.beat-line b'));
+    const seen: number[] = [];
+    const observer = new MutationObserver(() => {
+      const active = beats.findIndex((beat) => beat.classList.contains('live'));
+      if (active !== -1 && active !== seen.at(-1)) seen.push(active);
+      if (seen.length === 2) observer.disconnect();
+    });
+    for (const beat of beats) observer.observe(beat, { attributeFilter: ['class'] });
+    return seen;
+  });
   await hearButton.click();
   await expect(hearButton).toHaveAttribute('aria-pressed', 'true');
   await expect(hearButton).toHaveClass(/playing/);
@@ -54,8 +60,8 @@ test('stress controls mark beats and follow them through the two-line excerpt', 
   await expect(page.locator('#player')).toBeHidden();
   await expect.poll(() => audioState(page)).toMatchObject({ paused: false });
   expect(mp3Requests.some((url) => url.endsWith('/assets/poetry/windhover.mp3'))).toBe(true);
-  await expect.poll(liveBeat, { timeout: 5000 }).toBe(0);
-  await expect.poll(liveBeat, { timeout: 5000 }).toBeGreaterThanOrEqual(1);
+  await expect.poll(() => firstBeats.jsonValue()).toEqual([0, 1]);
+  await firstBeats.dispose();
   expect(await page.evaluate(() => document.querySelectorAll('.beat-line b.live').length)).toBe(1);
 
   await hearButton.click();

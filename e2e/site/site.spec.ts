@@ -1,6 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
+import { messages } from '../../src/lib/messages';
+import { SITE_INTRO, SITE_NAME, SITE_TAGLINE, type Locale } from '../../src/lib/site';
 
 const ORIGIN = 'https://resources.schwannden.com';
+const approvedIntro: Record<Locale, string> = {
+  'zh-TW': '我把喜歡的詩和閱讀筆記整理在這裡，邀你一邊聽，一邊讀。',
+  en: 'Here I share poems I love and my reading notes. Listen along as you read.',
+};
 
 async function guardExternal(page: Page): Promise<string[]> {
   const external: string[] = [];
@@ -22,6 +28,53 @@ async function dismissConsentIfPresent(page: Page): Promise<void> {
     await page.locator('[data-analytics-decline]').click();
     await expect(banner).toBeHidden();
   }
+}
+
+async function jsonLdNodes(page: Page): Promise<Record<string, unknown>[]> {
+  return page.evaluate(() =>
+    Array.from(document.querySelectorAll('script[type="application/ld+json"]')).flatMap(
+      (element) => {
+        const parsed: unknown = JSON.parse(element.textContent ?? '[]');
+        return (Array.isArray(parsed) ? parsed : [parsed]) as Array<Record<string, unknown>>;
+      },
+    ),
+  );
+}
+
+async function expectGenericHome(page: Page, locale: Locale): Promise<void> {
+  const title = messages[locale].homeTitle;
+  const intro = SITE_INTRO[locale];
+  const ogAlt = messages[locale].siteOgAlt;
+  await expect(page).toHaveTitle(title);
+  await expect(page.locator('h1')).toHaveText(SITE_NAME[locale]);
+  await expect(page.locator('.home-hero__copy .site-eyebrow')).toHaveText(
+    messages[locale].homeEyebrow,
+  );
+  await expect(page.locator('.home-hero__tagline')).toHaveText(SITE_TAGLINE[locale]);
+  await expect(page.locator('.home-hero__intro')).toHaveText(intro);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', intro);
+  await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute(
+    'content',
+    SITE_NAME[locale],
+  );
+  for (const [selector, expected] of [
+    ['meta[property="og:title"]', title],
+    ['meta[property="og:description"]', intro],
+    ['meta[property="og:image:alt"]', ogAlt],
+    ['meta[name="twitter:title"]', title],
+    ['meta[name="twitter:description"]', intro],
+    ['meta[name="twitter:image:alt"]', ogAlt],
+  ] as const) {
+    await expect(page.locator(selector)).toHaveAttribute('content', expected);
+  }
+  expect(await jsonLdNodes(page)).toContainEqual(
+    expect.objectContaining({
+      '@type': 'WebSite',
+      name: SITE_NAME[locale],
+      description: intro,
+      inLanguage: locale,
+    }),
+  );
 }
 
 async function internalLinks(page: Page): Promise<string[]> {
@@ -54,11 +107,7 @@ test.describe('production site shell', () => {
     expect(response?.status()).toBe(200);
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW');
-    await expect(page).toHaveTitle('行間 · 閱讀與筆記');
-    await expect(page.locator('h1')).toHaveText('行間');
-    await expect(page.locator('.home-hero__intro')).toHaveText(
-      '我把喜歡的詩和閱讀筆記整理在這裡，邀你一邊聽，一邊讀。',
-    );
+    await expectGenericHome(page, 'zh-TW');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${ORIGIN}/`);
     await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
       'href',
@@ -112,11 +161,7 @@ test.describe('production site shell', () => {
     const response = await page.goto('/en/');
     expect(response?.status()).toBe(200);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page).toHaveTitle('Between the Lines · Reading & Notes');
-    await expect(page.locator('h1')).toHaveText('Between the Lines');
-    await expect(page.locator('.home-hero__intro')).toHaveText(
-      'Here I share poems I love and my reading notes. Listen along as you read.',
-    );
+    await expectGenericHome(page, 'en');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${ORIGIN}/en/`);
     await expect(page.locator('link[rel="alternate"][hreflang="zh-TW"]')).toHaveAttribute(
       'href',
@@ -135,6 +180,24 @@ test.describe('production site shell', () => {
     await expect(page).toHaveURL(/\/$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW');
     expect(external).toEqual([]);
+  });
+
+  test('discovers Poetry with its approved introduction in the catalog card or grid', async ({
+    page,
+  }) => {
+    for (const [path, locale, href, title] of [
+      ['/', 'zh-TW', '/poetry/', '英詩選讀'],
+      ['/en/', 'en', '/en/poetry/', 'The Poetry Reader'],
+    ] as const) {
+      await page.goto(path);
+      const card = page.locator('[data-resource-id="poetry"]');
+      await expect(card).toHaveCount(1);
+      await expect(card.getByRole('link', { name: title, exact: true })).toHaveAttribute(
+        'href',
+        href,
+      );
+      await expect(card.getByText(approvedIntro[locale])).toBeVisible();
+    }
   });
 
   test('matches conditional catalog routes to the navigation', async ({ page, request }) => {
@@ -217,7 +280,8 @@ test.describe('production site shell', () => {
     try {
       const response = await page.goto('/');
       expect(response?.status()).toBe(200);
-      await expect(page.locator('h1')).toHaveText('行間');
+      await expect(page).toHaveTitle(messages['zh-TW'].homeTitle);
+      await expect(page.locator('h1')).toHaveText(SITE_NAME['zh-TW']);
       await expect(page.locator('.site-nav')).toBeVisible();
       await expect(page.locator('.home-directory')).toBeVisible();
       const hasResource = (await page.locator('.resource-card, .feature-card').count()) > 0;

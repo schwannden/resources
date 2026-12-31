@@ -4,6 +4,8 @@ import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as cheerio from 'cheerio';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { messages } from '../../src/lib/messages';
+import { SITE_INTRO, SITE_NAME, SITE_TAGLINE } from '../../src/lib/site';
 
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const astroBin = resolve(root, 'node_modules/astro/bin/astro.mjs');
@@ -113,7 +115,39 @@ function loadDist(outAbs: string): Dist {
   };
 }
 
+function jsonLdNodes($: cheerio.CheerioAPI): Record<string, unknown>[] {
+  return $('script[type="application/ld+json"]')
+    .toArray()
+    .flatMap((element) => {
+      const parsed = JSON.parse($(element).text()) as unknown;
+      return (Array.isArray(parsed) ? parsed : [parsed]) as Record<string, unknown>[];
+    });
+}
+
 type Locale = 'zh-TW' | 'en';
+
+function expectGenericHome($: cheerio.CheerioAPI, locale: Locale): void {
+  const title = messages[locale].homeTitle;
+  const intro = SITE_INTRO[locale];
+  const ogAlt = messages[locale].siteOgAlt;
+  expect($('title').text()).toBe(title);
+  expect($('h1').text()).toBe(SITE_NAME[locale]);
+  expect($('.home-hero__copy .site-eyebrow').text()).toBe(messages[locale].homeEyebrow);
+  expect($('.home-hero__tagline').text()).toBe(SITE_TAGLINE[locale]);
+  expect($('.home-hero__intro').text()).toBe(intro);
+  expect($('meta[name="description"]').attr('content')).toBe(intro);
+  expect($('meta[property="og:site_name"]').attr('content')).toBe(SITE_NAME[locale]);
+  for (const [selector, expected] of [
+    ['meta[property="og:title"]', title],
+    ['meta[property="og:description"]', intro],
+    ['meta[property="og:image:alt"]', ogAlt],
+    ['meta[name="twitter:title"]', title],
+    ['meta[name="twitter:description"]', intro],
+    ['meta[name="twitter:image:alt"]', ogAlt],
+  ] as const) {
+    expect($(selector).attr('content')).toBe(expected);
+  }
+}
 
 const discoveryAlternates: Record<string, Partial<Record<Locale, string>>> = {
   '/': { 'zh-TW': '/', en: '/en/' },
@@ -233,10 +267,13 @@ describe('discovery fixture build', () => {
       const $ = discovery.route$(route);
       const locale: Locale = route.startsWith('/en/') ? 'en' : 'zh-TW';
       const canonical = `${origin}${route}`;
+      const siteName = SITE_NAME[locale];
+      const siteIntro = SITE_INTRO[locale];
 
       expect($('html').attr('lang'), route).toBe(locale);
       expect($('link[rel="canonical"]').attr('href'), route).toBe(canonical);
       expect($('meta[property="og:url"]').attr('content'), route).toBe(canonical);
+      expect($('meta[property="og:site_name"]').attr('content'), route).toBe(siteName);
       expect($('meta[property="og:locale"]').attr('content'), route).toBe(
         locale === 'en' ? 'en_US' : 'zh_TW',
       );
@@ -265,16 +302,25 @@ describe('discovery fixture build', () => {
       expect($('meta[property="og:image:alt"]').attr('content'), route).toBeTruthy();
       expect($('meta[name="twitter:card"]').attr('content'), route).toBe('summary_large_image');
 
-      const nodes = $('script[type="application/ld+json"]')
-        .toArray()
-        .flatMap((element) => {
-          const parsed = JSON.parse($(element).text()) as unknown;
-          return (Array.isArray(parsed) ? parsed : [parsed]) as Record<string, unknown>[];
-        });
+      const nodes = jsonLdNodes($);
       expect(nodes.length, route).toBeGreaterThan(0);
       for (const node of nodes) {
         expect(node['@context']).toBe('https://schema.org');
         expect(node['@type']).toBeTruthy();
+      }
+      const sharedNodes = nodes.flatMap((node) => {
+        if (node['@type'] === 'WebSite') return [node];
+        const part = node.isPartOf;
+        return part && typeof part === 'object' ? [part as Record<string, unknown>] : [];
+      });
+      expect(sharedNodes.length, route).toBeGreaterThan(0);
+      for (const shared of sharedNodes) {
+        expect(shared, route).toMatchObject({
+          '@type': 'WebSite',
+          name: siteName,
+          description: siteIntro,
+          inLanguage: locale,
+        });
       }
 
       const robots = $('meta[name="robots"]').attr('content') ?? '';
@@ -311,15 +357,11 @@ describe('discovery fixture build', () => {
     }
   });
 
-  it('renders the localized home pages with conditional navigation and browse links', () => {
+  it('renders the localized home pages with generic metadata and browse links', () => {
     const zh = discovery.route$('/');
     expect(zh('html').attr('lang')).toBe('zh-TW');
     expect(zh('meta[name="theme-color"]').length).toBe(2);
-    expect(zh('title').text()).toBe('行間 · 閱讀與筆記');
-    expect(zh('h1').text()).toBe('行間');
-    expect(zh('.home-hero__intro').text()).toBe(
-      '我把喜歡的詩和閱讀筆記整理在這裡，邀你一邊聽，一邊讀。',
-    );
+    expectGenericHome(zh, 'zh-TW');
     expect(
       zh('.resource-grid .resource-card__title a')
         .map((_, element) => zh(element).attr('href'))
@@ -342,11 +384,7 @@ describe('discovery fixture build', () => {
 
     const en = discovery.route$('/en/');
     expect(en('html').attr('lang')).toBe('en');
-    expect(en('title').text()).toBe('Between the Lines · Reading & Notes');
-    expect(en('h1').text()).toBe('Between the Lines');
-    expect(en('.home-hero__intro').text()).toBe(
-      'Here I share poems I love and my reading notes. Listen along as you read.',
-    );
+    expectGenericHome(en, 'en');
     expect(
       en('.resource-grid .resource-card__title a')
         .map((_, element) => en(element).attr('href'))
@@ -615,8 +653,10 @@ describe('empty catalog build', () => {
     expect(empty.has('tags/index.html')).toBe(false);
 
     const zh = empty.route$('/');
-    expect(zh('h1').text()).toBe('行間');
-    expect(zh('.empty-state__title').text()).toBe('正在整理新的朗讀與筆記');
+    expect(zh('title').text()).toBe(messages['zh-TW'].homeTitle);
+    expect(zh('h1').text()).toBe(SITE_NAME['zh-TW']);
+    expect(zh('.empty-state__title').text()).toBe(messages['zh-TW'].emptyTitle);
+    expect(zh('.empty-state__body').text()).toBe(messages['zh-TW'].emptyBody);
     expect(zh('.resource-card').length).toBe(0);
     expect(zh('.browse-card').length).toBe(0);
     expect(
@@ -624,6 +664,12 @@ describe('empty catalog build', () => {
         .map((_, element) => zh(element).attr('href'))
         .get(),
     ).toEqual(['/']);
+
+    const en = empty.route$('/en/');
+    expect(en('title').text()).toBe(messages.en.homeTitle);
+    expect(en('h1').text()).toBe(SITE_NAME.en);
+    expect(en('.empty-state__title').text()).toBe(messages.en.emptyTitle);
+    expect(en('.empty-state__body').text()).toBe(messages.en.emptyBody);
 
     const locs = [...(empty.text.get('sitemap.xml') ?? '').matchAll(/<loc>([^<]+)<\/loc>/g)].map(
       (match) => match[1],

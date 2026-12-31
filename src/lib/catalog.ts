@@ -7,8 +7,8 @@ import {
   type ResourceManifest,
   type RoutePage,
 } from './manifest';
-import { LOCALES, type Locale } from './site';
-import { localizePath, stripSlashes } from './urls';
+import { DEFAULT_LOCALE, LOCALES, type Locale } from './site';
+import { localizedPaths, stripSlashes } from './urls';
 
 export const SEARCH_MIN_RESOURCES = 3;
 export const FACET_MIN_RESOURCES = 2;
@@ -74,6 +74,11 @@ function validateRoutes(folder: string, manifest: ResourceManifest, raw: unknown
   }
   for (const page of parsed.data) {
     for (const locale of LOCALES) {
+      if (manifest.status === 'published' && !page.locales[locale]) {
+        throw new ResourceValidationError(
+          `Resource "${folder}" route "${page.path}" needs a "${locale}" title and description to publish.`,
+        );
+      }
       if (page.locales[locale] && !manifest.locales[locale]) {
         throw new ResourceValidationError(
           `Resource "${folder}" route "${page.path}" declares locale "${locale}" that resource.yaml does not provide.`,
@@ -159,36 +164,17 @@ export function buildCatalog(inputs: ResourceInput[]): Catalog {
     .filter((resource) => resource.manifest.status === 'published')
     .sort((a, b) => compareText(a.id, b.id));
 
-  const seenHrefs = new Set<string>();
-  for (const resource of published) {
-    const relativePaths = ['', ...resource.routes.map((route) => route.path)];
-    for (const relativePath of relativePaths) {
-      const localized = resourceLocalePaths(resource, relativePath);
-      for (const locale of LOCALES) {
-        const href = localized[locale];
-        if (!href) continue;
-        if (seenHrefs.has(href)) {
-          throw new ResourceValidationError(`Duplicate resource URL: ${href}.`);
-        }
-        seenHrefs.add(href);
-      }
-    }
-  }
-
+  // Both editions have the same pages, so thresholds and membership are shared.
+  const common = {
+    resources: published,
+    categories: facetEntries(published, (resource) =>
+      resource.manifest.category ? [resource.manifest.category] : [],
+    ),
+    tags: facetEntries(published, (resource) => resource.manifest.tags ?? []),
+    searchEnabled: published.length >= SEARCH_MIN_RESOURCES,
+  };
   const byLocale = Object.fromEntries(
-    LOCALES.map((locale) => {
-      const resources = published.filter((resource) => resource.manifest.locales[locale]);
-      const localeCatalog: LocaleCatalog = {
-        locale,
-        resources,
-        categories: facetEntries(resources, (resource) =>
-          resource.manifest.category ? [resource.manifest.category] : [],
-        ),
-        tags: facetEntries(resources, (resource) => resource.manifest.tags ?? []),
-        searchEnabled: resources.length >= SEARCH_MIN_RESOURCES,
-      };
-      return [locale, localeCatalog];
-    }),
+    LOCALES.map((locale) => [locale, { locale, ...common }]),
   ) as Record<Locale, LocaleCatalog>;
 
   return { resources: published, byLocale };
@@ -200,23 +186,11 @@ export function resourcePath(resourceId: string, relativePath: string): string {
   return clean ? `${resourceId}/${clean}` : resourceId;
 }
 
-/**
- * Localized href paths for one page of a resource. Root pages exist in every
- * manifest locale; nested pages only in the locales declared by routes.ts.
- */
 export function resourceLocalePaths(
   resource: CatalogResource,
   relativePath: string,
-): Partial<Record<Locale, string>> {
-  const clean = stripSlashes(relativePath);
-  const meta: Partial<Record<Locale, LocalizedText>> = clean
-    ? (resource.routes.find((route) => route.path === clean)?.locales ?? {})
-    : resource.manifest.locales;
-  const paths: Partial<Record<Locale, string>> = {};
-  for (const locale of LOCALES) {
-    if (meta[locale]) paths[locale] = localizePath(locale, resourcePath(resource.id, clean));
-  }
-  return paths;
+): Record<Locale, string> {
+  return localizedPaths(resourcePath(resource.id, relativePath));
 }
 
 export function resourcePageMeta(
@@ -273,88 +247,40 @@ export type SiteRoute =
   | CategorySiteRoute
   | TagSiteRoute;
 
-function makeRoute(
-  base: { kind: SiteRoute['kind']; logicalKey: string; locale: Locale },
-  href: string,
-  alternates: Partial<Record<Locale, string>>,
-  extra: Record<string, string> = {},
-): SiteRoute {
-  return {
-    ...base,
-    ...extra,
-    href,
-    param: stripSlashes(href),
-    alternates,
-  } as SiteRoute;
-}
-
-function localizedRoutes(
-  kind: SiteRoute['kind'],
-  logicalKey: string,
-  path: string,
-  locales: Locale[],
-  extra: Record<string, string> = {},
-): SiteRoute[] {
-  const alternates: Partial<Record<Locale, string>> = {};
-  for (const locale of locales) alternates[locale] = localizePath(locale, path);
-  return locales.map((locale) =>
-    makeRoute({ kind, logicalKey, locale }, localizePath(locale, path), alternates, extra),
-  );
-}
+type RouteDetails =
+  | Pick<ResourceSiteRoute, 'kind' | 'resourceId' | 'relativePath'>
+  | Pick<CategorySiteRoute | TagSiteRoute, 'kind' | 'key'>
+  | Pick<SearchSiteRoute | CategoriesSiteRoute | TagsSiteRoute, 'kind'>;
 
 export function buildSiteRoutes(catalog: Catalog): SiteRoute[] {
   const routes: SiteRoute[] = [];
 
-  for (const resource of catalog.resources) {
-    const relativePaths = ['', ...resource.routes.map((route) => route.path)];
-    for (const relativePath of relativePaths) {
-      const alternates = resourceLocalePaths(resource, relativePath);
-      const locales = LOCALES.filter((locale) => alternates[locale]);
-      routes.push(
-        ...localizedRoutes(
-          'resource',
-          `resource:${resource.id}:${relativePath || 'root'}`,
-          resourcePath(resource.id, relativePath),
-          locales,
-          { resourceId: resource.id, relativePath },
-        ),
-      );
+  function add(path: string, logicalKey: string, details: RouteDetails) {
+    const alternates = localizedPaths(path);
+    for (const locale of LOCALES) {
+      const href = alternates[locale];
+      routes.push({ ...details, logicalKey, locale, href, param: stripSlashes(href), alternates });
     }
   }
 
-  const searchLocales = LOCALES.filter((locale) => catalog.byLocale[locale].searchEnabled);
-  routes.push(...localizedRoutes('search', 'search', 'search', searchLocales));
-
-  const categoriesLocales = LOCALES.filter((locale) => catalog.byLocale[locale].categories.length);
-  routes.push(...localizedRoutes('categories', 'categories', 'categories', categoriesLocales));
-
-  const categoryKeys = [
-    ...new Set(
-      LOCALES.flatMap((locale) => catalog.byLocale[locale].categories.map((entry) => entry.key)),
-    ),
-  ].sort(compareText);
-  for (const key of categoryKeys) {
-    const locales = LOCALES.filter((locale) =>
-      catalog.byLocale[locale].categories.some((entry) => entry.key === key),
-    );
-    routes.push(
-      ...localizedRoutes('category', `category:${key}`, `categories/${key}`, locales, { key }),
-    );
+  for (const resource of catalog.resources) {
+    for (const relativePath of ['', ...resource.routes.map((route) => route.path)]) {
+      add(
+        resourcePath(resource.id, relativePath),
+        `resource:${resource.id}:${relativePath || 'root'}`,
+        { kind: 'resource', resourceId: resource.id, relativePath },
+      );
+    }
   }
-
-  const tagsLocales = LOCALES.filter((locale) => catalog.byLocale[locale].tags.length);
-  routes.push(...localizedRoutes('tags', 'tags', 'tags', tagsLocales));
-
-  const tagKeys = [
-    ...new Set(
-      LOCALES.flatMap((locale) => catalog.byLocale[locale].tags.map((entry) => entry.key)),
-    ),
-  ].sort(compareText);
-  for (const key of tagKeys) {
-    const locales = LOCALES.filter((locale) =>
-      catalog.byLocale[locale].tags.some((entry) => entry.key === key),
-    );
-    routes.push(...localizedRoutes('tag', `tag:${key}`, `tags/${key}`, locales, { key }));
+  const { searchEnabled, categories, tags } = catalog.byLocale[DEFAULT_LOCALE];
+  if (searchEnabled) add('search', 'search', { kind: 'search' });
+  if (categories.length) add('categories', 'categories', { kind: 'categories' });
+  for (const { key } of categories) {
+    add(`categories/${key}`, `category:${key}`, { kind: 'category', key });
+  }
+  if (tags.length) add('tags', 'tags', { kind: 'tags' });
+  for (const { key } of tags) {
+    add(`tags/${key}`, `tag:${key}`, { kind: 'tag', key });
   }
 
   routes.sort((a, b) => compareText(a.href, b.href));
@@ -372,16 +298,13 @@ export interface SitemapEntry {
   alternates: Partial<Record<Locale, string>>;
 }
 
-export const HOME_PATHS: Partial<Record<Locale, string>> = {
-  'zh-TW': localizePath('zh-TW', ''),
-  en: localizePath('en', ''),
-};
+export const HOME_PATHS = localizedPaths('');
 
 export function buildSitemapEntries(catalog: Catalog): SitemapEntry[] {
-  const entries: SitemapEntry[] = [
-    { href: HOME_PATHS['zh-TW']!, alternates: HOME_PATHS },
-    { href: HOME_PATHS.en!, alternates: HOME_PATHS },
-  ];
+  const entries: SitemapEntry[] = LOCALES.map((locale) => ({
+    href: HOME_PATHS[locale],
+    alternates: HOME_PATHS,
+  }));
   for (const route of buildSiteRoutes(catalog)) {
     if (route.kind === 'search') continue;
     entries.push({ href: route.href, alternates: route.alternates });

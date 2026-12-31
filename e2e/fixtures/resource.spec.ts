@@ -21,12 +21,18 @@ test.describe('generic resource pages', () => {
       'href',
       `${ORIGIN}/en/aurora-widget/`,
     );
-    await expect(page.locator('link[rel="alternate"][hreflang="zh-TW"]')).toHaveCount(0);
+    await expect(page.locator('link[rel="alternate"][hreflang="zh-TW"]')).toHaveAttribute(
+      'href',
+      ORIGIN + '/aurora-widget/',
+    );
     await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
       'href',
       `${ORIGIN}/en/aurora-widget/`,
     );
-    await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveCount(0);
+    await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
+      'href',
+      ORIGIN + '/aurora-widget/',
+    );
 
     const prompt = page.locator('[data-testid="prompt-value"]');
     const first = await prompt.textContent();
@@ -39,6 +45,11 @@ test.describe('generic resource pages', () => {
     await page.locator('[data-testid="prompt-next"]').click();
     await expect(prompt).toHaveText(first ?? '');
 
+    await page.locator('.site-lang').click();
+    await expect(page.locator('h1')).toHaveText('極光閱讀提示');
+    await waitForReactHydration(page, '[data-testid="prompt-next"]');
+    await page.getByRole('button', { name: '換一題' }).click();
+    await expect(prompt).toHaveText('找出一個撐起整節詩的字。');
     await expectNoOverflow(page);
     expect(external).toEqual([]);
   });
@@ -77,9 +88,7 @@ test.describe('generic resource pages', () => {
     await expect
       .poll(() => cover.evaluate((image: HTMLImageElement) => image.naturalWidth))
       .toBeGreaterThan(0);
-    await expect(page.locator('blockquote[lang="en"]')).toContainText(
-      'What we call the beginning is often the end.',
-    );
+    await expect(page.locator('blockquote')).toContainText('我們所謂的開始，往往就是結束。');
     await expect(page.locator('.site-lang')).toHaveAttribute('href', '/en/field-notes/');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
@@ -119,22 +128,29 @@ test.describe('generic resource pages', () => {
     await expectNoOverflow(page);
   });
 
-  test('handles nested pages that exist in only one locale', async ({ page, request }) => {
+  test('links the same nested page in both languages', async ({ page, request }) => {
     await guardExternal(page);
-    const missing = await page.goto('/field-notes/chapters/first-light/marginalia/');
-    expect(missing?.status()).toBe(404);
-
-    await page.goto('/en/field-notes/chapters/first-light/marginalia/');
+    const zhPath = '/field-notes/chapters/first-light/marginalia/';
+    await page.goto(zhPath);
+    await expect(page.locator('h1')).toHaveText('頁邊札記');
+    await expect(page.locator('.resource-content')).toContainText('讀一遍聽聲音');
+    await page.locator('.site-lang').click();
     await expect(page.locator('h1')).toHaveText('Marginalia');
-    await expect(page.locator('.resource-content')).toContainText('read it once for sound');
+    await expect(page.locator('.resource-content')).toContainText('Read it once for sound');
     await expect(page.locator('.resource-subnav__link')).toHaveCount(3);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       `${ORIGIN}/en/field-notes/chapters/first-light/marginalia/`,
     );
-    await expect(page.locator('link[rel="alternate"][hreflang="zh-TW"]')).toHaveCount(0);
-    await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveCount(0);
-    await expect(page.locator('.site-lang')).toHaveAttribute('href', '/');
+    await expect(page.locator('link[rel="alternate"][hreflang="zh-TW"]')).toHaveAttribute(
+      'href',
+      ORIGIN + zhPath,
+    );
+    await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
+      'href',
+      ORIGIN + zhPath,
+    );
+    await expect(page.locator('.site-lang')).toHaveAttribute('href', zhPath);
     await expect(page.locator('.breadcrumbs__item')).toHaveText([
       /Home/,
       /Field Notes/,
@@ -146,15 +162,14 @@ test.describe('generic resource pages', () => {
     expect(marginalia.status()).toBe(200);
   });
 
-  test('offers the other locale home when a resource has no translation', async ({ page }) => {
+  test('restores a standalone app in the chosen language', async ({ page }) => {
     await guardExternal(page);
     await page.goto('/reading-room/');
     await expect(page.locator('h1')).toHaveText('閱讀室');
-    await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveCount(0);
-    await expect(page.locator('meta[property="og:locale:alternate"]')).toHaveCount(0);
-    await expect(page.locator('.site-lang')).toHaveAttribute('href', '/en/');
+    await expect(page.locator('.site-lang')).toHaveAttribute('href', '/en/reading-room/');
     await page.locator('.site-lang').click();
-    await expect(page).toHaveURL(/\/en\/$/);
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page).toHaveURL('/en/reading-room/');
+    await expect(page.locator('h1')).toHaveText('Reading Room');
+    await expect(page.locator('.resource-content')).toContainText('Time waits outside.');
   });
 });

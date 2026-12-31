@@ -51,14 +51,24 @@ test('tapping a word opens the glossary at that entry with localized labels', as
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
 
-  await page.goto('/poetry/hopkins/the-windhover/');
-  await page.locator('#line-1 .gloss').first().click();
+  await page.locator('#language').click();
+  const translated = page.locator('#line-1 .gloss');
+  await expect(translated).toHaveText('寵兒');
+  await expect(translated).toHaveAttribute('aria-label', '寵兒，查看詞註');
+  await translated.click();
   await expect(dialog).toBeVisible();
   await expect(page.locator('#gloss-title')).toHaveText('風中的紅隼');
   await expect(page.locator('#note-browse')).toHaveText('全部 16 則');
   await expect(page.locator('#note-list article.selected .label')).toHaveText('第 1 行');
   await expect(page.locator('#note-list article.selected h3')).toContainText('寵兒');
-  await expect(page.locator('#note-list article.selected .lemma')).toHaveText('minion');
+  const selected = page.locator('#note-list article.selected');
+  await expect(selected.locator('.lemma')).toHaveText('minion');
+  await expect(selected.locator('.lemma')).toHaveAttribute('lang', 'en-GB');
+  await expect(selected.locator('.meaning')).toHaveText('深受喜愛的人，尤其指宮廷裡的寵兒。');
+  await expect(selected.locator('.in-context')).toContainText('今天英文裡的 minion');
+  await selected.locator('.hear-word').click();
+  await expect(selected.locator('.line-quote mark')).toHaveText('minion');
+  await expect(selected.locator('.line-quote')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
 });

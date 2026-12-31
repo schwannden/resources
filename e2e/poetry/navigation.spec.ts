@@ -25,7 +25,7 @@ test('shelf pages localize heading, directory links and the 27-poem index', asyn
     ).sort(),
   ).toEqual(['/poetry/dickinson/', '/poetry/herbert/', '/poetry/hopkins/']);
   await expect(page.locator('.directory-link')).toHaveAttribute('href', '/');
-  await expect(page.locator('.directory-link')).toContainText('資源目錄');
+  await expect(page.locator('.directory-link')).toContainText('行間');
   const languageZh = page.locator('#language');
   await expect(languageZh).toHaveAttribute('href', '/en/poetry/');
   await expect(languageZh).toHaveAttribute('hreflang', 'en');
@@ -50,7 +50,7 @@ test('shelf pages localize heading, directory links and the 27-poem index', asyn
   await expect(page.locator('h1')).toContainText('Choose a');
   await expect(page.locator('.shelf a.volume')).toHaveCount(3);
   await expect(page.locator('.directory-link')).toHaveAttribute('href', '/en/');
-  await expect(page.locator('.directory-link')).toContainText('All resources');
+  await expect(page.locator('.directory-link')).toContainText('Between the Lines');
   const languageEn = page.locator('#language');
   await expect(languageEn).toHaveAttribute('href', '/poetry/');
   await expect(languageEn).toHaveAttribute('hreflang', 'zh-TW');
@@ -88,7 +88,7 @@ test('poet pages list their poems in the current locale and link to every poem p
   }
 });
 
-test('shelf → poet → poem navigation exposes byline, adjacent links and original title', async ({
+test('shelf → poet → poem navigation keeps titles, byline and adjacent links in one language', async ({
   page,
 }) => {
   await page.goto('/poetry/');
@@ -100,9 +100,7 @@ test('shelf → poet → poem navigation exposes byline, adjacent links and orig
   await expect(page).toHaveURL(/\/poetry\/hopkins\/the-windhover\/$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW');
   await expect(page.locator('h1')).toHaveText('風中的紅隼');
-  const originalTitle = page.locator('.original-title');
-  await expect(originalTitle).toHaveText('The Windhover');
-  await expect(originalTitle).toHaveAttribute('lang', 'en');
+  await expect(page.locator('.chapter-intro')).not.toContainText('The Windhover');
   await expect(page.locator('.byline')).toHaveAttribute('href', '/poetry/hopkins/');
   await expect(page.locator('.byline')).toContainText('霍普金斯');
   const adjacent = page.locator('nav.adjacent a');
@@ -114,9 +112,7 @@ test('shelf → poet → poem navigation exposes byline, adjacent links and orig
 
   await page.goto('/en/poetry/herbert/the-altar/');
   await expect(page.locator('h1')).toHaveText('The Altar');
-  const enTitle = page.locator('.original-title');
-  await expect(enTitle).toHaveText('祭壇');
-  await expect(enTitle).toHaveAttribute('lang', 'zh-TW');
+  await expect(page.locator('.chapter-intro')).not.toContainText('祭壇');
   await expect(page.locator('.byline')).toHaveAttribute('href', '/en/poetry/herbert/');
   await expect(page.locator('.byline')).toContainText('George Herbert');
   const enAdjacent = page.locator('nav.adjacent a');
@@ -149,7 +145,7 @@ test('language switch on poet and poem pages keeps the path and flips locale', a
   ]);
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW');
   await expect(page.locator('h1')).toHaveText('風中的紅隼');
-  await expect(page.locator('.display-mode button[data-mode="both"]')).toHaveText('英中對照');
+  await expect(page.locator('#line-1 .vtext')).toHaveAttribute('lang', 'zh-TW');
 });
 
 test('browser history walks shelf → poet → poem and back', async ({ page }) => {

@@ -1,0 +1,75 @@
+---
+import type { Seo } from '../lib/seo';
+import { DEFAULT_LOCALE, LOCALES } from '../lib/site';
+
+interface Props {
+  seo: Seo;
+}
+
+const { seo } = Astro.props;
+const paths = Object.fromEntries(
+  seo.alternates
+    .filter(({ hreflang }) => hreflang !== 'x-default')
+    .map(({ hreflang, href }) => [hreflang, new URL(href).pathname]),
+);
+---
+
+<script is:inline define:vars={{ paths, supported: LOCALES, fallback: DEFAULT_LOCALE }}>
+  // A first visit follows the shared URL until the reader chooses a language.
+  const key = 'resources.locale';
+  const root = document.documentElement;
+  const isErrorPage = !paths[root.lang];
+
+  function applyPreference(initial = false) {
+    let locale;
+    try {
+      locale = localStorage.getItem(key);
+    } catch {
+      // Real links still work with storage disabled.
+    }
+    if (!supported.includes(locale)) locale = null;
+    if (isErrorPage) {
+      // One static 404 serves every missing URL. Never redirect it to a successful page.
+      const segment = location.pathname.split('/')[1];
+      const lang = locale || (supported.includes(segment) ? segment : fallback);
+      if (initial) root.lang = lang;
+      else if (root.lang !== lang) location.reload();
+    } else if (locale && locale !== root.lang && paths[locale]) {
+      location.replace(paths[locale] + location.search + location.hash);
+    }
+  }
+
+  applyPreference(true);
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) applyPreference();
+  });
+  window.addEventListener('storage', (event) => {
+    if (event.key === key) applyPreference();
+  });
+
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[data-locale-switch]');
+    if (
+      !link ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.altKey ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey
+    )
+      return;
+    const locale = link.hreflang;
+    if (!supported.includes(locale) || link.origin !== location.origin) return;
+    try {
+      localStorage.setItem(key, locale);
+    } catch {
+      // Persistence is optional.
+    }
+    if (paths[locale] === link.pathname) {
+      // Changing the language is a preference change. Back should reach the previous page.
+      event.preventDefault();
+      location.replace(link.pathname + location.search + location.hash);
+    }
+  });
+</script>

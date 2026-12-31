@@ -29,7 +29,7 @@ describe('manifestSchema', () => {
     expect(parsed.locales.en?.title).toBe('Sample Resource');
   });
 
-  it('allows a single locale and omits optional cover, category and tags', () => {
+  it('allows a draft to have a single locale without a cover, category or tags', () => {
     const parsed = manifestSchema.parse({
       schema_version: 1,
       id: 'zh-only',
@@ -41,6 +41,18 @@ describe('manifestSchema', () => {
     expect(parsed.locales.en).toBeUndefined();
     expect(parsed.cover).toBeUndefined();
     expect(parsed.tags).toBeUndefined();
+  });
+
+  it('requires both languages to publish', () => {
+    for (const locale of ['zh-TW', 'en'] as const) {
+      const locales = { [locale]: validManifest.locales[locale] };
+      expect(() => manifestSchema.parse({ ...validManifest, locales })).toThrow(
+        /both zh-TW and en/,
+      );
+      expect(manifestSchema.safeParse({ ...validManifest, status: 'draft', locales }).success).toBe(
+        true,
+      );
+    }
   });
 
   it('rejects unknown fields, wrong schema_version and invalid enums', () => {
@@ -106,7 +118,7 @@ describe('routePagesSchema', () => {
     },
   };
 
-  it('accepts nested kebab-case paths with a locale subset', () => {
+  it('parses draft nested paths before checking publication status', () => {
     const parsed = routePagesSchema.parse([
       validPage,
       {

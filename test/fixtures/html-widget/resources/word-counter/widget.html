@@ -22,7 +22,11 @@
         padding: 1.25rem;
         background: #fffdf8;
         color: #1f2933;
-        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
         line-height: 1.5;
       }
 
@@ -85,27 +89,35 @@
   </head>
   <body>
     <main class="counter" aria-labelledby="counter-title">
-      <h2 class="counter__title" id="counter-title">Count words and characters</h2>
-      <label class="counter__label" for="word-input">Text to count</label>
+      <h2 class="counter__title" id="counter-title">
+        <span data-locale="en">Count words and characters</span
+        ><span data-locale="zh-TW">統計詞數與字元數</span>
+      </h2>
+      <label class="counter__label" for="word-input"
+        ><span data-locale="en">Text to count</span
+        ><span data-locale="zh-TW">要統計的文字</span></label
+      >
       <textarea
         class="counter__input"
         id="word-input"
         name="text"
         rows="4"
         aria-describedby="counter-hint"
-        placeholder="Type or paste text here"
         spellcheck="false"
       ></textarea>
       <ul class="counter__results" aria-live="polite" aria-atomic="true">
         <li class="counter__result">
-          <output class="counter__value" id="word-count" for="word-input">0</output> words
+          <output class="counter__value" id="word-count" for="word-input">0</output>
+          <span data-locale="en">words</span><span data-locale="zh-TW">個詞</span>
         </li>
         <li class="counter__result">
-          <output class="counter__value" id="char-count" for="word-input">0</output> characters
+          <output class="counter__value" id="char-count" for="word-input">0</output>
+          <span data-locale="en">characters</span><span data-locale="zh-TW">個字元</span>
         </li>
       </ul>
       <p class="counter__hint" id="counter-hint">
-        Counts update as you type. Text stays in this page.
+        <span data-locale="en">Counts update as you type. Text stays on this page.</span>
+        <span data-locale="zh-TW">輸入時會自動更新統計結果。文字只留在這個頁面。</span>
       </p>
     </main>
     <script>
@@ -115,39 +127,20 @@
       const wordCount = document.getElementById('word-count');
       const charCount = document.getElementById('char-count');
 
+      const locale = document.documentElement.lang;
+      const words = new Intl.Segmenter(locale, { granularity: 'word' });
+      const characters = new Intl.Segmenter(locale, { granularity: 'grapheme' });
       function countWords(value) {
-        const trimmed = value.trim();
-        return trimmed ? trimmed.split(/\s+/).length : 0;
-      }
-
-      function reportHeight() {
-        if (window.parent === window) return;
-        const height = Math.ceil(document.body.scrollHeight);
-        window.parent.postMessage({ type: 'word-counter:height', height }, '*');
+        return Array.from(words.segment(value)).filter((segment) => segment.isWordLike).length;
       }
 
       function update() {
         const value = input.value;
         wordCount.textContent = String(countWords(value));
-        charCount.textContent = String(value.length);
-        reportHeight();
+        charCount.textContent = String(Array.from(characters.segment(value)).length);
       }
 
       input.addEventListener('input', update);
-
-      window.addEventListener('message', (event) => {
-        if (event.source !== window.parent) return;
-        if (event.data && event.data.type === 'word-counter:request-height') {
-          reportHeight();
-        }
-      });
-
-      window.addEventListener('load', reportHeight);
-      window.addEventListener('resize', reportHeight);
-
-      if ('ResizeObserver' in window) {
-        new ResizeObserver(reportHeight).observe(document.body);
-      }
 
       update();
     </script>

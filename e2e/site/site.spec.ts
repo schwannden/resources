@@ -245,7 +245,11 @@ test.describe('production site shell', () => {
 
     const missingEn = await page.goto('/en/not-a-real-page/');
     expect(missingEn?.status()).toBe(404);
-    await expect(page.locator('h1')).toHaveText('找不到這一頁');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('h1')).toHaveText('Page not found');
+    await expect(page.locator('.site-brand')).toHaveAttribute('href', '/en/');
+    await expect(page.locator('.not-found__links a')).toHaveText('Back to home');
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
 
     const redirect = await request.get('/en', { maxRedirects: 0 });
     expect(redirect.status()).toBe(301);

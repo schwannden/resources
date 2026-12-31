@@ -13,6 +13,9 @@ const { locale, path } = Astro.props;
   data-fixture-locale={locale}
   data-fixture-path={path || 'root'}
 >
-  <p>閱讀室是一間安靜的房間：燈放在左邊，書放在右手邊，時間留在門外。</p>
-  <p>這裡只收錄已發布的繁體中文內容，英文目錄不會出現這篇文章。</p>
+  <p>
+    {locale === 'zh-TW'
+      ? '閱讀室是一間安靜的房間。燈放在左邊，書放在右手邊，時間留在門外。'
+      : 'The reading room is quiet. The lamp sits on your left, the book on your right. Time waits outside.'}
+  </p>
 </article>

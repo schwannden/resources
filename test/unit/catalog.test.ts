@@ -81,57 +81,45 @@ describe('buildCatalog', () => {
     expect(small.byLocale.en.categories).toEqual([]);
   });
 
-  it('builds locale-aware routes for roots, nested pages and missing translations', () => {
+  it('pairs every root and nested route with its translation', () => {
     const catalog = buildCatalog([
       input('alpha', {
         routes: [
-          {
-            path: 'chapters/one',
-            locales: bothLocales,
-          },
-          {
-            path: 'chapters/one/notes',
-            locales: {
-              en: { title: 'Notes', description: 'Only in English.' },
-            },
-          },
+          { path: 'chapters/one', locales: bothLocales },
+          { path: 'chapters/one/notes', locales: bothLocales },
         ],
       }),
-      input('only-zh', {
-        manifest: makeManifest('only-zh', {
-          locales: { 'zh-TW': { title: '只有中文', description: '只有中文的描述。' } },
-        }),
-      }),
     ]);
+    const routes = buildSiteRoutes(catalog);
+    expect(routes).toHaveLength(6);
+    for (const path of ['', 'chapters/one', 'chapters/one/notes']) {
+      const paths = resourceLocalePaths(catalog.resources[0]!, path);
+      const href = path ? `/alpha/${path}/` : '/alpha/';
+      expect(paths).toEqual({ 'zh-TW': href, en: '/en' + href });
+      expect(
+        routes.filter((route) => route.logicalKey === `resource:alpha:${path || 'root'}`),
+      ).toEqual([
+        expect.objectContaining({ href, alternates: paths }),
+        expect.objectContaining({ href: '/en' + href, alternates: paths }),
+      ]);
+      expect(buildAlternates(paths).map((alternate) => alternate.hreflang)).toEqual([
+        'zh-TW',
+        'en',
+        'x-default',
+      ]);
+    }
+  });
 
-    const hrefs = buildSiteRoutes(catalog).map((route) => route.href);
-    expect(hrefs).toContain('/alpha/');
-    expect(hrefs).toContain('/en/alpha/');
-    expect(hrefs).toContain('/alpha/chapters/one/');
-    expect(hrefs).toContain('/en/alpha/chapters/one/');
-    expect(hrefs).toContain('/en/alpha/chapters/one/notes/');
-    expect(hrefs).not.toContain('/alpha/chapters/one/notes/');
-    expect(hrefs).toContain('/only-zh/');
-    expect(hrefs).not.toContain('/en/only-zh/');
-
-    const alpha = catalog.resources.find((resource) => resource.id === 'alpha')!;
-    expect(resourceLocalePaths(alpha, '')).toEqual({
-      'zh-TW': '/alpha/',
-      en: '/en/alpha/',
-    });
-    expect(resourceLocalePaths(alpha, 'chapters/one/notes')).toEqual({
-      en: '/en/alpha/chapters/one/notes/',
-    });
-
-    const enOnlyAlternates = buildAlternates(resourceLocalePaths(alpha, 'chapters/one/notes')).map(
-      (alternate) => alternate.hreflang,
-    );
-    expect(enOnlyAlternates).toEqual(['en']);
-
-    const bilingualAlternates = buildAlternates(resourceLocalePaths(alpha, '')).map(
-      (alternate) => alternate.hreflang,
-    );
-    expect(bilingualAlternates).toEqual(['zh-TW', 'en', 'x-default']);
+  it('keeps unfinished chapters in drafts and blocks publishing either missing locale', () => {
+    for (const locale of ['zh-TW', 'en'] as const) {
+      const routes = [{ path: 'one', locales: { [locale]: bothLocales[locale] } }];
+      expect(() => buildCatalog([input('alpha', { routes })])).toThrow(/route "one" needs a/);
+      const draft = input('alpha', {
+        manifest: makeManifest('alpha', { status: 'draft' }),
+        routes,
+      });
+      expect(buildCatalog([draft]).resources).toEqual([]);
+    }
   });
 
   it('emits search, category and tag routes only where thresholds are met', () => {
@@ -144,9 +132,6 @@ describe('buildCatalog', () => {
       }),
       input('gamma', {
         manifest: makeManifest('gamma', {
-          locales: {
-            en: { title: 'Gamma', description: 'English only.' },
-          },
           category: 'literature',
         }),
       }),
@@ -240,6 +225,7 @@ describe('buildCatalog', () => {
       () => [
         input('alpha', {
           manifest: makeManifest('alpha', {
+            status: 'draft',
             locales: { en: { title: 'Alpha', description: 'English only.' } },
           }),
           routes: [

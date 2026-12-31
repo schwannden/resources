@@ -1,0 +1,36 @@
+---
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/newsreader/opsz-italic.css';
+import '@fontsource-variable/noto-serif-tc/wght.css';
+import '@fontsource-variable/instrument-sans/wght.css';
+import '../styles/site.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import type { Catalog } from '../lib/catalog';
+import { messages } from '../lib/messages';
+import type { NavKey } from '../lib/navigation';
+import type { Seo } from '../lib/seo';
+import type { Locale } from '../lib/site';
+
+interface Props {
+  seo: Seo;
+  locale: Locale;
+  catalog: Catalog;
+  current?: NavKey;
+  variant?: 'default' | 'embedded' | 'standalone';
+}
+
+const { seo, locale, catalog, current, variant = 'default' } = Astro.props;
+const mainClass = variant === 'default' ? 'site-main' : `site-main site-main--${variant}`;
+---
+
+<div class="site-root" data-layout={variant}>
+  <a class="site-skip" href="#main">
+    {messages[locale].skipToContent}
+  </a>
+  <SiteHeader locale={locale} catalog={catalog} current={current} seo={seo} />
+  <main id="main" class={mainClass} tabindex="-1">
+    <slot />
+  </main>
+  <SiteFooter locale={locale} />
+</div>

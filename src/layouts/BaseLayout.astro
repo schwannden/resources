@@ -1,5 +1,6 @@
 ---
 import Analytics from '../components/Analytics.astro';
+import LocalePreference from '../components/LocalePreference.astro';
 import favicon from '../assets/favicon.svg';
 import { serializeJsonLd, type Seo } from '../lib/seo';
 
@@ -23,6 +24,7 @@ const { seo, bodyClass, themeColor = 'editorial' } = Astro.props;
     {seo.alternates.map((alternate) => (
       <link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
     ))}
+    <LocalePreference seo={seo} />
     {seo.robots && <meta name="robots" content={seo.robots} />}
     <meta property="og:type" content={seo.og.type} />
     <meta property="og:site_name" content={seo.og.siteName} />

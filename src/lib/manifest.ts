@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { LOCALES } from './site';
+import { LOCALES } from './site.ts';
 
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -76,7 +76,14 @@ export const manifestSchema = z
       .optional(),
     locales: localesSchema,
   })
-  .strict();
+  .strict()
+  .refine(
+    ({ status, locales }) => status === 'draft' || LOCALES.every((locale) => locales[locale]),
+    {
+      path: ['locales'],
+      message: 'Published resources require both zh-TW and en. Use draft while translating.',
+    },
+  );
 
 export type ResourceManifest = z.infer<typeof manifestSchema>;
 

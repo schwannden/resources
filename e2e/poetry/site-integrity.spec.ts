@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
+import { load } from 'cheerio';
 
 const SHELVES = ['/poetry/', '/en/poetry/'] as const;
 const EXPECTED_POEMS = { herbert: 12, dickinson: 12, hopkins: 3 } as const;
@@ -65,6 +66,7 @@ test('every Poetry route is built in both locales with a reciprocal language swi
   }
   expect(perPoet).toEqual(EXPECTED_POEMS);
 
+  const noteIds = { 'zh-TW': new Set<string>(), en: new Set<string>() };
   for (const route of [...zhRoutes, ...enRoutes]) {
     const html = pages.get(route)!;
     const zh = !route.startsWith('/en/');
@@ -88,18 +90,46 @@ test('every Poetry route is built in both locales with a reciprocal language swi
     for (const audioTag of audioTags) {
       expect(attr(audioTag, 'preload'), `${route} audio preload`).toBe('none');
       expect(audioTag).not.toContain('autoplay');
+      expect(attr(audioTag, 'lang')).toMatch(/^en(?:-|$)/);
     }
 
+    const $ = load(html);
+    const data = JSON.parse($('#reading-data').text());
+    const han = /\p{Script=Han}/u;
+    expect($('.display-mode, .original-title, .readings i').length, route).toBe(0);
+    expect(han.test($('h1').text()), route).toBe(zh);
+    expect(han.test($('.readings, .adjacent, .byline, .desktop-nav').text()), route).toBe(zh);
+    if (!zh) {
+      $('script, style, #language').remove();
+      expect($('body').text(), route).not.toMatch(han);
+    }
+    for (const word of $('.gloss')) {
+      const key = word.attribs['data-key']!;
+      const i = word.attribs['data-i']!;
+      const note = data.gloss[key][i];
+      noteIds[locale].add(key + '/' + i);
+      expect(note.word, route).toBe($(word).text().trim());
+      expect(han.test(note.lemma), route).toBe(false);
+      expect(han.test(note.meaning), route).toBe(zh);
+      if ($(word).closest('.vline').length) {
+        expect(note.sample[2], route).toContain(note.lemma);
+        expect(note.line, route).toBe(Number($(word).closest('.vline').attr('data-line')));
+      }
+    }
     const path = zh ? relativePath(SHELVES[0], route) : relativePath(SHELVES[1], route);
     if (path.split('/').filter(Boolean).length === 2) {
       expect(audioTags.length, `${route} poem audio`).toBeGreaterThanOrEqual(1);
-      expect(html.match(/<button\b[^>]*data-mode="/g) ?? [], `${route} display modes`).toHaveLength(
-        3,
-      );
-      expect(html, `${route} English verse`).toMatch(/<span[^>]*class="vtext"[^>]*lang="en"/);
-      expect(html, `${route} Chinese verse`).toContain('class="vtext" lang="zh-TW"');
+      for (const row of $('.vline')) {
+        const line = $(row).find('.vtext');
+        expect(line.length, route).toBe(1);
+        expect(line.attr('lang'), route).toBe(locale);
+        expect(line.text(), route).toMatch(zh ? han : /[a-z]/i);
+        if (zh) expect(line.text(), route).not.toMatch(/[a-z]/i);
+      }
     }
   }
+  expect(noteIds.en.size).toBe(168);
+  expect(noteIds['zh-TW']).toEqual(noteIds.en);
 
   for (const [shelf, shelfRoutes] of [
     [SHELVES[0], zhRoutes],

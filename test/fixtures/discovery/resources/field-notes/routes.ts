@@ -2,7 +2,7 @@ type FixtureLocale = 'zh-TW' | 'en';
 
 interface FixtureRoutePage {
   path: string;
-  locales: Partial<Record<FixtureLocale, { title: string; description: string }>>;
+  locales: Record<FixtureLocale, { title: string; description: string }>;
 }
 
 export const pages = [
@@ -22,6 +22,10 @@ export const pages = [
   {
     path: 'chapters/first-light/marginalia',
     locales: {
+      'zh-TW': {
+        title: '頁邊札記',
+        description: '重讀時用鉛筆寫在頁邊的筆記。',
+      },
       en: {
         title: 'Marginalia',
         description: 'Notes pencilled in the margin after a second reading.',

@@ -21,8 +21,12 @@ const isZh = locale === 'zh-TW';
           ? '這是一組測試用的閱讀札記，用來示範靜態內容、巢狀路徑與雙語頁面。'
           : 'This is a set of fixture reading notes used to exercise static content, nested paths and bilingual pages.'}
       </p>
-      <blockquote class="fixture-notes__quote" lang="en">
-        <p>“What we call the beginning is often the end.”</p>
+      <blockquote class="fixture-notes__quote">
+        <p>
+          {isZh
+            ? '「我們所謂的開始，往往就是結束。」'
+            : '“What we call the beginning is often the end.”'}
+        </p>
       </blockquote>
     </>
   )}
@@ -35,8 +39,9 @@ const isZh = locale === 'zh-TW';
   )}
   {path === 'chapters/first-light/marginalia' && (
     <p>
-      A pencilled note in the margin: read it once for sound, once for sense, and once for the
-      silence after the last line.
+      {isZh
+        ? '頁邊有一行鉛筆字。讀一遍聽聲音，再讀一遍懂意思，最後一遍留給末句之後的寂靜。'
+        : 'A pencilled note in the margin. Read it once for sound, once for sense, and once for the silence after the last line.'}
     </p>
   )}
 </article>

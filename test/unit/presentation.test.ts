@@ -36,7 +36,7 @@ function resource(id: string, overrides: Partial<ResourceManifest> = {}) {
 
 function sampleCatalog(): Catalog {
   return buildCatalog([
-    resource('alpha', { type: 'widget', category: 'literature', tags: ['poetry', 'solo'] }),
+    resource('alpha', { type: 'widget', category: 'literature', tags: ['poetry', 'reading'] }),
     resource('beta', { category: 'literature', tags: ['poetry'] }),
   ]);
 }
@@ -60,15 +60,14 @@ describe('url helpers', () => {
 });
 
 describe('taxonomy labels', () => {
-  it('uses curated bilingual labels and honest fallbacks', () => {
+  it('prevents untranslated slugs from appearing in the catalog', () => {
     expect(categoryLabel('literature', 'zh-TW')).toBe('文學');
     expect(categoryLabel('literature', 'en')).toBe('Literature');
     expect(tagLabel('audio', 'zh-TW')).toBe('聲音');
     expect(typeLabel('widget', 'zh-TW')).toBe('小工具');
     expect(typeLabel('application', 'en')).toBe('Application');
-    expect(categoryLabel('field-trials', 'en')).toBe('Field Trials');
-    expect(categoryLabel('field-trials', 'zh-TW')).toBe('field-trials');
-    expect(tagLabel('new-tag', 'zh-TW')).toBe('new-tag');
+    expect(() => categoryLabel('field-trials', 'en')).toThrow(/zh-TW and en labels/);
+    expect(() => tagLabel('new-tag', 'zh-TW')).toThrow(/zh-TW and en labels/);
   });
 });
 
@@ -142,13 +141,13 @@ describe('card data', () => {
     });
     expect(zhCard.tags).toEqual([
       { key: 'poetry', label: '詩歌', href: '/tags/poetry/' },
-      { key: 'solo', label: 'solo', href: undefined },
+      { key: 'reading', label: '閱讀', href: undefined },
     ]);
 
     const enCard = resourceCardData(catalog, alpha, 'en');
     expect(enCard.href).toBe('/en/alpha/');
     expect(enCard.category?.href).toBe('/en/categories/literature/');
-    expect(enCard.tags[1]?.label).toBe('Solo');
+    expect(enCard.tags[1]?.label).toBe('Reading');
     expect(() => resourceCardData(catalog, alpha, 'en')).not.toThrow();
   });
 

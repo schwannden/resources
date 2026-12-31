@@ -126,25 +126,22 @@ test.describe('fragment entry points with JavaScript', () => {
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('static HTML carries the bilingual poem, navigation and audio fallback', async ({
-    page,
-  }) => {
+  test('static HTML carries the selected poem, navigation and audio fallback', async ({ page }) => {
     await page.goto('/poetry/hopkins/the-windhover/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW');
     await expect(page.locator('h1')).toHaveText('風中的紅隼');
     const lines = page.locator('#poem-windhover .vline');
     await expect(lines).toHaveCount(14);
     const firstLine = page.locator('#line-1');
-    await expect(firstLine.locator('.vtext')).toHaveCount(2);
-    await expect(firstLine.locator('.vtext[lang="en"]')).toBeVisible();
-    await expect(firstLine.locator('.vtext[lang="en"]')).toContainText('I caught this morning');
+    await expect(firstLine.locator('.vtext')).toHaveCount(1);
+    await expect(firstLine.locator('.vtext[lang="en"]')).toHaveCount(0);
     await expect(firstLine.locator('.vtext[lang="zh-TW"]')).toBeVisible();
     await expect(firstLine.locator('.vtext[lang="zh-TW"]')).toContainText('今晨我望見了');
     expect(
       await page
         .locator('.vline')
         .evaluateAll((nodes) =>
-          nodes.every((node) => node.querySelectorAll('.vtext').length === 2),
+          nodes.every((node) => node.querySelectorAll('.vtext').length === 1),
         ),
     ).toBe(true);
 
@@ -245,5 +242,7 @@ test.describe('without JavaScript', () => {
     await expect(page).toHaveURL(/\/en\/poetry\/hopkins\/the-windhover\/$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('h1')).toHaveText('The Windhover');
+    await expect(page.locator('#line-1 .vtext')).toContainText('I caught this morning');
+    await expect(page.locator('.vtext[lang="zh-TW"]')).toHaveCount(0);
   });
 });

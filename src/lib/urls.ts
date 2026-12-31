@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, SITE_ORIGIN, isLocale, type Locale } from './site';
+import { DEFAULT_LOCALE, LOCALES, SITE_ORIGIN, isLocale, type Locale } from './site';
 
 export const TRAILING_SLASH = '/';
 
@@ -11,6 +11,12 @@ export function localizePath(locale: Locale, path: string): string {
   const clean = stripSlashes(path);
   const prefix = locale === DEFAULT_LOCALE ? '' : `${locale}/`;
   return clean ? `/${prefix}${clean}/` : `/${prefix}`;
+}
+
+export function localizedPaths(path: string): Record<Locale, string> {
+  return Object.fromEntries(
+    LOCALES.map((locale) => [locale, localizePath(locale, path)]),
+  ) as Record<Locale, string>;
 }
 
 export function absoluteUrl(origin: string, path: string): string {
@@ -30,7 +36,7 @@ export function toAbsoluteUrl(value: string, origin: string = SITE_ORIGIN): stri
 /** Extracts the unprefixed locale from a pathname, defaulting to the site default. */
 export function localeFromPath(pathname: string): Locale {
   const first = stripSlashes(pathname).split('/')[0] ?? '';
-  return first === 'en' ? 'en' : DEFAULT_LOCALE;
+  return isLocale(first) ? first : DEFAULT_LOCALE;
 }
 
 export function assertLocale(value: string): Locale {

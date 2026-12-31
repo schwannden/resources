@@ -1,0 +1,42 @@
+name: Bug or translation correction
+description: Report broken behavior, a translation issue or an accessibility problem.
+body:
+  - type: markdown
+    attributes:
+      value: Please [report security issues privately](https://github.com/schwannden/resources/security/advisories/new). Remove personal information from screenshots and URLs.
+  - type: input
+    id: page
+    attributes:
+      label: Page or app
+      placeholder: /poetry/hopkins/the-windhover/
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Affected edition
+      options:
+        - Traditional Chinese
+        - English
+        - Both
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened?
+      description: Include the steps to reproduce or the text you are reporting.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen?
+      description: A suggested translation or correction is welcome.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and device
+      description: Helpful for layout, audio and interaction issues.

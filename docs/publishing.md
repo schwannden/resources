@@ -2,6 +2,10 @@
 
 The site is served at [resources.schwannden.com](https://resources.schwannden.com/) by Cloudflare Worker `schwannden-resources`. The production source is this repository. [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) is the only validation, publishing and rollback entry point and calls [publishing-workflows](https://github.com/schwannden/publishing-workflows) at the reviewed commit `16d2f184e40d6f22f7f417ca4b5e8a2b0b1b99a9` with profile `astro` and directory `.`. Update all three references together after reviewing the workflow and its fixtures.
 
+## Check the app before release
+
+Confirm both editions of each changed route. Use `npm run test:resources` to capture the published app roots, then check the changed content and interactions in both languages. Verify that switching editions keeps the same nested page and that returning to [行間](https://resources.schwannden.com/) or [Between the Lines](https://resources.schwannden.com/en/) keeps the new choice. Check [distribution rights](../CONTENT-LICENSE.md) before pushing even a draft branch. Include the tested routes, results and any migration differences in the pull request.
+
 ## Release
 
 - Pull requests run read-only validation with no deployment secrets. Review browser evidence and dependency changes before merging.
@@ -14,7 +18,7 @@ The site is served at [resources.schwannden.com](https://resources.schwannden.co
 
 ## Verification
 
-Inspect the Actions summary for the source commit, workflow commit, manifest digest, previous and requested versions, active deployment, HTTPS result and recovery outcome. Keep the run ID and verified version together. Locally, `npm run validate` covers formatting, types, unit tests, output inspection and browser behavior; verify the deployed hostname over HTTPS after release.
+Inspect the Actions summary for the source commit, workflow commit, manifest digest, previous and requested versions, active deployment, HTTPS result and recovery outcome. Keep the run ID and verified version together. Confirm that [the release marker](https://resources.schwannden.com/_release.json) names the merged commit. Repeat the changed browser journey over HTTPS, starting with a fresh context for each language.
 
 ## Restore a verified Worker version
 

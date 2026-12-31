@@ -1,0 +1,15 @@
+name: Suggest an improvement
+description: Propose a new resource, interaction or change to the catalog.
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What would you like to do?
+      description: Describe the use case and the app or page it involves.
+    validations:
+      required: true
+  - type: textarea
+    id: approach
+    attributes:
+      label: How could it work?
+      description: Include examples, language needs or accessibility considerations. Only share material that can be made public.

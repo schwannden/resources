@@ -1,40 +1,61 @@
 ---
-import EditorialLayout from '../layouts/EditorialLayout.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EditorialShell from '../layouts/EditorialShell.astro';
 import { messages } from '../lib/messages';
 import { pageSeo } from '../lib/page-seo';
 import { pageTitle } from '../lib/seo';
 import { loadCatalog } from '../lib/registry';
+import { DEFAULT_LOCALE, LOCALES, type Locale } from '../lib/site';
+import { localizePath } from '../lib/urls';
 
-const locale = 'zh-TW' as const;
-const copy = messages[locale];
 const catalog = await loadCatalog();
-const seo = pageSeo({
-  locale,
-  title: pageTitle(copy.pageNotFoundTitle, locale),
-  description: copy.pageNotFoundBody,
-  alternates: {},
-  noindex: true,
-});
+function errorSeo(locale: Locale) {
+  const copy = messages[locale];
+  return pageSeo({
+    locale,
+    title: pageTitle(copy.pageNotFoundTitle, locale),
+    description: copy.pageNotFoundBody,
+    alternates: {},
+    noindex: true,
+  });
+}
 ---
 
-<EditorialLayout seo={seo} locale={locale} catalog={catalog}>
-  <div class="not-found" data-page="not-found">
-    <p class="not-found__code" aria-hidden="true">
-      404
-    </p>
-    <h1>{copy.pageNotFoundTitle}</h1>
-    <p>{copy.pageNotFoundBody}</p>
-    <ul class="not-found__links">
-      <li>
-        <a class="button-link" href="/">
-          {copy.pageNotFoundHome}
-        </a>
-      </li>
-      <li>
-        <a class="text-link" href="/en/" hreflang="en" lang="en">
-          English home
-        </a>
-      </li>
-    </ul>
-  </div>
-</EditorialLayout>
+<BaseLayout seo={errorSeo(DEFAULT_LOCALE)} bodyClass="site-body">
+  {LOCALES.map((locale) => {
+    const copy = messages[locale];
+    const seo = errorSeo(locale);
+    const Container = locale === DEFAULT_LOCALE ? 'div' : 'template';
+    return (
+      <Container
+        data-error-locale={locale}
+        data-title={seo.title}
+        data-description={seo.description}
+      >
+        <EditorialShell seo={seo} locale={locale} catalog={catalog}>
+          <div class="not-found" data-page="not-found">
+            <p class="not-found__code" aria-hidden="true">
+              404
+            </p>
+            <h1>{copy.pageNotFoundTitle}</h1>
+            <p>{copy.pageNotFoundBody}</p>
+            <div class="not-found__links">
+              <a class="button-link" href={localizePath(locale, '')}>
+                {copy.pageNotFoundHome}
+              </a>
+            </div>
+          </div>
+        </EditorialShell>
+      </Container>
+    );
+  })}
+  <script is:inline>
+    const alternate = document.querySelector('template[data-error-locale]');
+    if (alternate.dataset.errorLocale === document.documentElement.lang) {
+      document.title = alternate.dataset.title;
+      document.querySelector('meta[name="description"]').content = alternate.dataset.description;
+      document.querySelector('div[data-error-locale]').replaceWith(alternate.content);
+    }
+    alternate.remove();
+  </script>
+</BaseLayout>

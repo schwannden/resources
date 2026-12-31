@@ -25,8 +25,8 @@ test.describe('immersive resource', () => {
     await expect(main).toHaveAttribute('data-fixture-resource', 'stage-note');
     await expect(main).toHaveAttribute('data-fixture-locale', 'zh-TW');
     await expect(main).toHaveAttribute('data-fixture-path', 'root');
-    await expect(page.locator('.stage-note__nav a')).toHaveAttribute('href', '/');
-    await expect(page.locator('.stage-note__nav a')).toContainText('返回目錄');
+    await expect(page.locator('.stage-note__nav a:first-child')).toHaveAttribute('href', '/');
+    await expect(page.locator('.stage-note__nav a:first-child')).toContainText('返回目錄');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       'https://resources.schwannden.com/stage-note/',
@@ -51,14 +51,17 @@ test.describe('immersive resource', () => {
     await page.locator('[data-testid="stage-counter"]').click();
     await expect(count).toHaveText('2');
 
-    await page.goto('/en/stage-note/');
+    await page.locator('[data-locale-switch]').click();
+    await expect(page).toHaveURL('/en/stage-note/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('h1')).toHaveText('Stage Note');
-    await expect(page.locator('.stage-note__nav a')).toHaveAttribute('href', '/en/');
-    await expect(page.locator('.stage-note__nav a')).toContainText('Back to the directory');
+    await expect(page.locator('.stage-note__nav a:first-child')).toHaveAttribute('href', '/en/');
+    await expect(page.locator('.stage-note__nav a:first-child')).toContainText(
+      'Back to the directory',
+    );
     await expect(page.locator('.site-root')).toHaveCount(0);
 
-    await page.locator('.stage-note__nav a').click();
+    await page.locator('.stage-note__nav a:first-child').click();
     await expect(page).toHaveURL(/\/en\/$/);
     await expect(page.locator('.site-header')).toBeVisible();
     await expectNoOverflow(page);
@@ -78,9 +81,9 @@ test.describe('immersive resource', () => {
       await expect(page.locator('p.stage-note__lede')).toContainText('完全由資源自己掌控');
       await expect(page.locator('[data-testid="stage-count"]')).toHaveText('0');
       await expect(page.locator('.site-root')).toHaveCount(0);
-      await page.locator('.stage-note__nav a').click();
+      await page.locator('.stage-note__nav a:first-child').click();
       await expect(page).toHaveURL(/\/$/);
-      await expect(page.locator('h1')).toHaveText('資源庫');
+      await expect(page.locator('h1')).toHaveText('行間');
     } finally {
       await context.close();
     }

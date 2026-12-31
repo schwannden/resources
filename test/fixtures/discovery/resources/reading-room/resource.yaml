@@ -9,3 +9,6 @@ locales:
   zh-TW:
     title: 閱讀室
     description: 一間安靜的房間，收藏朗讀的順序、重讀的記號，以及偶然停下來的地方。
+  en:
+    title: Reading Room
+    description: A quiet room for reading aloud, revisiting a line and pausing along the way.

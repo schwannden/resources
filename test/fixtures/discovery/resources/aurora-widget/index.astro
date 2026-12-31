@@ -7,11 +7,18 @@ interface Props {
 }
 
 const { locale, path } = Astro.props;
-const prompts = [
-  'Read the first line aloud, then wait for a breath before the second.',
-  'Notice one word that carries the whole stanza’s weight.',
-  'Copy a single line by hand and watch where your pen slows down.',
-];
+const isZh = locale === 'zh-TW';
+const prompts = isZh
+  ? [
+      '朗讀第一行，停下來換一口氣，再讀第二行。',
+      '找出一個撐起整節詩的字。',
+      '用手抄下一行詩，留意筆尖在哪裡慢了下來。',
+    ]
+  : [
+      'Read the first line aloud, then wait for a breath before the second.',
+      'Notice one word that carries the whole stanza’s weight.',
+      'Copy a single line by hand and watch where your pen slows down.',
+    ];
 ---
 
 <div
@@ -20,9 +27,18 @@ const prompts = [
   data-fixture-locale={locale}
   data-fixture-path={path || 'root'}
 >
-  <PromptPicker prompts={prompts} buttonLabel="Another prompt" client:load />
+  <PromptPicker
+    prompts={prompts}
+    eyebrow={isZh ? '今日提問' : 'Today’s prompt'}
+    buttonLabel={isZh ? '換一題' : 'Another prompt'}
+    client:load
+  />
   <noscript>
-    <p>JavaScript is off. Here are all three prompts:</p>
+    <p>
+      {isZh
+        ? '目前未啟用 JavaScript，以下列出全部問題。'
+        : 'JavaScript is off. Here are all three prompts.'}
+    </p>
     <ul>
       {prompts.map((prompt) => (
         <li>{prompt}</li>

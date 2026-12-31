@@ -9,3 +9,6 @@ locales:
   en:
     title: Aurora Prompt Widget
     description: A small reading widget that draws a fresh prompt for your next sitting.
+  zh-TW:
+    title: 極光閱讀提示
+    description: 用一道小問題，換個角度讀一首詩。

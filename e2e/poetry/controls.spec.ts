@@ -238,7 +238,7 @@ test('reading preferences change theme and typography and persist across reloads
   await expect(page.locator('#line-1')).toBeVisible();
 });
 
-test('Reset restores preferences, display mode and playback speed to defaults', async ({
+test('Reset restores reading preferences and speed without changing the site language', async ({
   page,
 }) => {
   await page.goto('/en/poetry/hopkins/the-windhover/');
@@ -255,8 +255,6 @@ test('Reset restores preferences, display mode and playback speed to defaults', 
   await expect.poll(async () => (await audioState(page)).paused).toBe(true);
   await page.locator('#speed').selectOption('1.5');
   expect(await page.evaluate(() => localStorage.getItem('hopkins.reader.speed'))).toBe('1.5');
-  await page.locator('.display-mode button[data-mode="zh"]').click();
-  await expect(page.locator('#top')).toHaveAttribute('data-mode', 'zh');
   await page.locator('#theme').click();
   await page.locator('#text-btn').click();
   await page.locator('[data-size-change="1"]').click();
@@ -276,9 +274,9 @@ test('Reset restores preferences, display mode and playback speed to defaults', 
   await expect(page.locator('#hints')).toBeChecked();
   await expect(page.locator('#dark-mode')).toBeChecked();
   await expect(page.locator('#theme')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#top')).toHaveAttribute('data-mode', 'both');
+  await expect(root).toHaveAttribute('lang', 'en');
   await expect(page.locator('#line-1 .vtext[lang="en"]')).toBeVisible();
-  await expect(page.locator('#line-1 .vtext[lang="zh-TW"]')).toBeVisible();
+  await expect(page.locator('#line-1 .vtext[lang="zh-TW"]')).toHaveCount(0);
   await expect(page.locator('#speed')).toHaveValue('1');
   expect(
     await page.evaluate(() => ({
@@ -288,7 +286,7 @@ test('Reset restores preferences, display mode and playback speed to defaults', 
     })),
   ).toEqual({
     speed: '1',
-    verse: 'both',
+    verse: null,
     prefs: { theme: 'night', size: 2, air: false, numbers: true, hints: true },
   });
   await page.locator('#stop').click();

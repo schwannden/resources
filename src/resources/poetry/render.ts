@@ -90,6 +90,12 @@ export function render({ locale, path, homeHref, language }: ResourceProps) {
   const main = $('main').attr('id', view).attr('tabindex', '-1').html(fragment);
   $('.skip').attr('href', '#' + view);
   localize($, zh);
+  // The duration is visual metadata: render it from CSS so the button's text stays the visible label.
+  $('.duration').each((_, el) => {
+    const $el = $(el);
+    const value = $el.text().trim();
+    if (value) $el.attr('data-duration', value).text('');
+  });
   const title = (w: { en: string; zh: string }) => label(w.en, w.zh);
   const back = SITE_NAME[locale];
   const link = $('#language')
@@ -201,7 +207,7 @@ export function render({ locale, path, homeHref, language }: ResourceProps) {
     keys.add(k);
     const track = works[k],
       src = '/assets/poetry/' + k + '.mp3';
-    if (zh) $(node).attr('aria-label', '聽〈' + track.zh + '〉英語朗讀');
+    if (zh) $(node).attr('aria-label', '聽英文〈' + track.zh + '〉');
     const audio = $('<audio preload="none"></audio>')
       .attr('id', 'audio-' + k)
       .attr('lang', track.lang)

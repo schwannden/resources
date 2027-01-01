@@ -1081,6 +1081,9 @@ html[data-theme='night'] :is(.signature, .yours) {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+.duration::after {
+  content: attr(data-duration);
+}
 .verse {
   padding: clamp(33px, 3.6vw, 56px) 33px clamp(35px, 3.4vw, 57px) 50px;
   width: fit-content;

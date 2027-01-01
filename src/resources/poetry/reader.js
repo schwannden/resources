@@ -371,12 +371,10 @@ function enhanceReader() {
   function setExcerptButton(btn, active) {
     btn.classList.toggle('playing', active);
     pressed(btn, active);
-    $('span', btn).textContent = tr(active ? 'Stop excerpt' : 'Listen in English');
+    const text = tr(active ? 'Stop excerpt' : 'Listen in English');
+    $('span', btn).textContent = text;
     const en = gloss[btn.dataset.key][Number(btn.dataset.i)].lemma;
-    label(
-      btn,
-      tr(active ? 'Stop this English reading' : 'Hear this passage in English') + ' · ' + en,
-    );
+    label(btn, text + ' · ' + en);
   }
   function stopExcerpt() {
     if (!sample) return;
@@ -877,7 +875,7 @@ function enhanceReader() {
     id('hearbeats').classList.remove('playing');
     pressed(id('hearbeats'), false);
     $('.clip-label').textContent = tr(reset ? 'Hear both lines' : 'Resume lines');
-    label(id('hearbeats'), tr(reset ? 'Listen to these two lines' : 'Resume these two lines'));
+    label(id('hearbeats'), tr(reset ? 'Hear both lines' : 'Resume these two lines'));
     beats.forEach((b) => b.classList.remove('live'));
     lit = -1;
   }
@@ -1039,7 +1037,7 @@ function enhanceReader() {
       label(
         b,
         chinese
-          ? (live ? '暫停' : '聽') + '〈' + title + '〉英語朗讀'
+          ? (live ? '暫停〈' : '聽英文〈') + title + '〉'
           : (live ? 'Pause ' : 'Listen to ') + title,
       );
       const txt = $('.listen-label', b);

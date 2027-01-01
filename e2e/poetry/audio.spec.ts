@@ -334,7 +334,7 @@ test('Chinese player labels, stop closes the player and restores focus to Listen
 }) => {
   await page.goto('/poetry/hopkins/the-windhover/');
   const listen = page.locator('[data-track="windhover"]').first();
-  await expect(listen).toHaveAttribute('aria-label', '聽〈風中的紅隼〉英語朗讀');
+  await expect(listen).toHaveAttribute('aria-label', '聽英文〈風中的紅隼〉');
   await listen.click();
   await waitForAudioReady(page);
 

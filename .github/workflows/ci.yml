@@ -33,16 +33,17 @@ concurrency:
 jobs:
   validate:
     if: github.event_name == 'pull_request'
-    uses: schwannden/publishing-workflows/.github/workflows/validate.yml@ed77b11b8d6599d98079d6de31b417e72bef3b76
+    uses: schwannden/publishing-workflows/.github/workflows/validate.yml@aa65d7f45adf708c497954020ac3e61d5b47b790
     with:
       worker: schwannden-resources
       hostname: resources.schwannden.com
       profile: astro
       directory: '.'
+      dependency-review: true
 
   publish:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    uses: schwannden/publishing-workflows/.github/workflows/deploy.yml@ed77b11b8d6599d98079d6de31b417e72bef3b76
+    uses: schwannden/publishing-workflows/.github/workflows/deploy.yml@aa65d7f45adf708c497954020ac3e61d5b47b790
     with:
       worker: schwannden-resources
       hostname: resources.schwannden.com
@@ -57,7 +58,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: schwannden/publishing-workflows/.github/workflows/rollback.yml@ed77b11b8d6599d98079d6de31b417e72bef3b76
+    uses: schwannden/publishing-workflows/.github/workflows/rollback.yml@aa65d7f45adf708c497954020ac3e61d5b47b790
     with:
       worker: schwannden-resources
       hostname: resources.schwannden.com
@@ -77,7 +78,7 @@ jobs:
     permissions:
       contents: read
       deployments: write
-    uses: schwannden/publishing-workflows/.github/workflows/record.yml@ed77b11b8d6599d98079d6de31b417e72bef3b76
+    uses: schwannden/publishing-workflows/.github/workflows/record.yml@aa65d7f45adf708c497954020ac3e61d5b47b790
     with:
       worker: schwannden-resources
       hostname: resources.schwannden.com
@@ -92,7 +93,7 @@ jobs:
     permissions:
       contents: read
       deployments: write
-    uses: schwannden/publishing-workflows/.github/workflows/record.yml@ed77b11b8d6599d98079d6de31b417e72bef3b76
+    uses: schwannden/publishing-workflows/.github/workflows/record.yml@aa65d7f45adf708c497954020ac3e61d5b47b790
     with:
       worker: schwannden-resources
       hostname: resources.schwannden.com

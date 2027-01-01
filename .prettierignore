@@ -2,6 +2,10 @@
 src/resources/poetry/content/
 public/assets/poetry/
 
+# Hash-locked shared publishing skills
+.agents/skills/publishing-*/
+.claude/skills/publishing-*/
+
 # Generated and installed output
 dist/
 .astro/

@@ -13,6 +13,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
+  globalTimeout: process.env.CI ? 15 * 60_000 : 0,
   reporter: [['list']],
   use: {
     baseURL: fixtureURL,

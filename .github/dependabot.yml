@@ -8,6 +8,10 @@ updates:
       routine:
         applies-to: version-updates
         update-types: [minor, patch]
+    ignore:
+      # Astro 7.5.5 astro check rejects TypeScript 7.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:

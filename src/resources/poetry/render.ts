@@ -121,7 +121,10 @@ export function render({ locale, path, homeHref, language }: ResourceProps) {
         a.append('<span aria-hidden="true">↗</span>');
       }
     }
-    $('#head .brand').attr('href', homeHref).attr('aria-label', back);
+    // The visible reader title stays in the home link name for label-in-name.
+    $('#head .brand')
+      .attr('href', homeHref)
+      .attr('aria-label', $('#head .brand .collection-name').text() || back);
     $('#contents-toggle, #timeline, #mobile-contents, #glossary, #plate, #player').remove();
   } else {
     $('.directory-link').remove();

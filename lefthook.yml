@@ -1,0 +1,21 @@
+pre-commit:
+  parallel: true
+  jobs:
+    - name: staged-format-lint
+      run: npx --no-install lint-staged
+      skip:
+        - merge
+        - rebase
+
+pre-push:
+  jobs:
+    - name: typecheck
+      run: npm run typecheck
+      skip:
+        - merge
+        - rebase
+    - name: unit-tests
+      run: npm run test:unit
+      skip:
+        - merge
+        - rebase

@@ -12,6 +12,7 @@ export default defineConfig({
     routing: { prefixDefaultLocale: false },
   },
   output: 'static',
+  prerenderConflictBehavior: 'error',
   trailingSlash: 'always',
   build: { format: 'directory' },
   outDir: process.env.ASTRO_OUT_DIR ?? './dist',

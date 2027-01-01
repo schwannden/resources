@@ -18,8 +18,12 @@ This is the public source for [行間](https://resources.schwannden.com/) and [B
 
 ## Check and publish
 
-Use Node.js `24.18.0` and npm `11.16.0`. Run `npm ci` and install Chromium as described in [development](docs/development.md). Use npm for dependency changes and keep `package-lock.json` as the only lockfile. Run `npm run format` and `npm run validate` before committing. [Testing](docs/testing.md) describes the browser and build checks.
+Use Node.js `24.18.0` and npm `11.16.0`. Run `npm ci` and install Chromium as described in [development](docs/development.md). Use npm for dependency changes and keep `package-lock.json` as the only dependency lockfile. Run `npm run format` and `npm run validate` before committing. [Testing](docs/testing.md) describes the browser and build checks.
 
 Keep generated output, screenshots, credentials, account details, private plans and local paths out of Git and public PRs. Put browser evidence under ignored `test-results/` and scratch files under ignored `.local/`. Check distribution rights and credits before pushing.
 
 [Publishing](docs/publishing.md) uses only [ci.yml](.github/workflows/ci.yml) and its pinned reusable workflows. PRs run read-only validation. A checked merge to `main` deploys one immutable build to `schwannden-resources`. Manual dispatch on `main` restores a verified version. Publish only when requested. Avoid direct deployments, additional workflows, alternate origins, preview URLs, routes and integrations that write to `main`. Branch protection, secrets, DNS and rollout remain owner-controlled. GA4 stays off unless a reviewed workflow and consent change enables it.
+
+## Shared practices
+
+Work directly in `schwannden/resources`. Use [development](.agents/skills/publishing-development/SKILL.md) for implementation and tests, [Git](.agents/skills/publishing-git/SKILL.md) for commits and PRs, and [release](.agents/skills/publishing-release/SKILL.md) for CI and recovery. Local product rules take precedence. The committed skills work offline. Review upgrades with their links and `skills-lock.json`. `npm run validate` checks them locally before the project checks.

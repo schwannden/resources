@@ -50,25 +50,42 @@ const declineStyle = `${buttonBase}border:1px solid #8a7a66;background:transpare
   import { initAnalyticsConsent } from '../lib/analytics-client';
 
   initAnalyticsConsent();
+
+  const banner = document.querySelector<HTMLElement>('[data-analytics-consent]');
+  const settings = document.querySelector<HTMLElement>('[data-analytics-settings]');
+  if (banner || settings) {
+    const root = document.documentElement;
+    const syncOffset = (): void => {
+      const visible = [banner, settings].find(
+        (element): element is HTMLElement => element !== null && !element.hidden,
+      );
+      if (!visible) {
+        root.style.removeProperty('--analytics-ui-offset');
+        return;
+      }
+      const clearance = Math.ceil(window.innerHeight - visible.getBoundingClientRect().top);
+      root.style.setProperty('--analytics-ui-offset', `${clearance}px`);
+    };
+    const observer = new MutationObserver(syncOffset);
+    if (banner) observer.observe(banner, { attributes: true, attributeFilter: ['hidden'] });
+    if (settings) observer.observe(settings, { attributes: true, attributeFilter: ['hidden'] });
+    const resizeObserver = new ResizeObserver(syncOffset);
+    if (banner) resizeObserver.observe(banner);
+    if (settings) resizeObserver.observe(settings);
+    window.addEventListener('resize', syncOffset);
+    syncOffset();
+  }
 </script>
 
 <style is:inline>
   body:has([data-analytics-consent]:not([hidden])),
   body:has([data-analytics-settings]:not([hidden])) {
-    padding-bottom: 8rem;
+    padding-bottom: calc(var(--analytics-ui-offset, 9rem) + 2rem);
   }
   body:has([data-analytics-consent]:not([hidden])) .player,
-  body:has([data-analytics-consent]:not([hidden])) .toast {
-    bottom: calc(20px + env(safe-area-inset-bottom) + 5rem);
-  }
+  body:has([data-analytics-consent]:not([hidden])) .toast,
   body:has([data-analytics-settings]:not([hidden])) .player,
   body:has([data-analytics-settings]:not([hidden])) .toast {
-    bottom: calc(20px + env(safe-area-inset-bottom) + 4rem);
-  }
-  @media (max-width: 720px) {
-    body:has([data-analytics-consent]:not([hidden])) .player,
-    body:has([data-analytics-consent]:not([hidden])) .toast {
-      bottom: calc(20px + env(safe-area-inset-bottom) + 9rem);
-    }
+    bottom: calc(env(safe-area-inset-bottom) + var(--analytics-ui-offset, 5rem) + 12px);
   }
 </style>

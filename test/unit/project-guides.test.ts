@@ -6,7 +6,7 @@ import { expect, it } from 'vitest';
 const skills = globSync('.agents/skills/*/SKILL.md');
 
 it('keeps one discoverable copy of the project guidance and each skill', () => {
-  expect(realpathSync('CLAUDE.md')).toBe(realpathSync('AGENTS.md'));
+  expect(readFileSync('CLAUDE.md', 'utf8')).toBe('@AGENTS.md\n');
   expect(skills.length).toBeGreaterThan(0);
   for (const file of skills) {
     const id = basename(dirname(file));

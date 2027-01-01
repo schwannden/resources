@@ -1,7 +1,14 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { messages } from '../../src/lib/messages.ts';
-import { LOCALES, SITE_CREATOR, SITE_NAME, SITE_TAGLINE, socialFile } from '../../src/lib/site.ts';
+import {
+  LOCALES,
+  SITE_CREATOR,
+  SITE_INTRO,
+  SITE_NAME,
+  SITE_TAGLINE,
+  socialFile,
+} from '../../src/lib/site.ts';
 import { artwork, dark, light, logo, png, tile, tokens } from './art.mjs';
 import { kitFonts } from './fonts.mjs';
 import { siteAssets } from './site.mjs';
@@ -56,6 +63,7 @@ function guide() {
     en: escape(SITE_NAME.en),
     taglineZh: escape(SITE_TAGLINE['zh-TW']),
     taglineEn: escape(SITE_TAGLINE.en),
+    introEn: escape(SITE_INTRO.en),
     footerZh: escape(messages['zh-TW'].footerTagline).replace('，', '，<br />'),
     openZh: escape(messages['zh-TW'].featuredAction),
     openEn: escape(messages.en.featuredAction),

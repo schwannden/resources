@@ -13,6 +13,8 @@
 
 After [setup](development.md), run `npm run brand:kit`. Open `.local/brand-kit/index.html` in a browser. The guide works offline. Use the radio buttons to compare backgrounds and the download links to save a copy of a file. The guide embeds those copies so you can save a logo without leaving the page. Keep the folder together for the previews, fonts and credits.
 
+For a printable reference, choose **Print** in the browser, use A4 at 100% scale, enable background graphics and turn off the browser’s headers and footers. The print layout shows all three logo treatments together and leaves out the local download links. Keep the kit’s credit and license files with any artwork you share.
+
 | Need                               | File in the kit                                                                                                                                                        |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Scalable logo                      | `logos/{mark,zh-TW,en,both}-{color,mono,reverse}.svg` with outlined letters                                                                                            |

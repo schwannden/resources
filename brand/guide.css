@@ -304,6 +304,14 @@ li code {
 .controls span:last-child {
   color: var(--site-accent);
 }
+blockquote {
+  margin: 2rem 0 0;
+  padding-left: 1.2em;
+  border-left: 2px solid var(--site-accent);
+  max-width: 58ch;
+  font-size: 1.26em;
+  font-style: italic;
+}
 .note {
   margin-top: 1.6rem;
   max-width: 76ch;
@@ -319,6 +327,9 @@ li code {
 }
 .assets h3 {
   margin-bottom: 0.4rem;
+}
+.assets p {
+  margin-bottom: 0.8rem;
 }
 .assets a {
   display: inline-block;
@@ -340,7 +351,10 @@ footer img {
 footer p + p {
   margin-top: 0.35rem;
 }
-@media (max-width: 65rem) {
+.print-only {
+  display: none;
+}
+@media screen and (max-width: 65rem) {
   .logos,
   .assets {
     grid-template-columns: 1fr 1fr;
@@ -355,7 +369,7 @@ footer p + p {
     max-width: 6rem;
   }
 }
-@media (max-width: 46rem) {
+@media screen and (max-width: 46rem) {
   .intro,
   .colors,
   .samples,
@@ -410,7 +424,7 @@ footer p + p {
     margin-block: 0.6rem;
   }
 }
-@media (max-width: 34rem) {
+@media screen and (max-width: 34rem) {
   .logos {
     grid-template-columns: 1fr;
   }
@@ -429,45 +443,107 @@ footer p + p {
   }
 }
 @page {
-  size: 1200px 1300px;
-  margin: 48px;
+  size: A4;
+  margin: 0 0 13mm;
+  @bottom-left {
+    content: 'resources.schwannden.com';
+    margin-left: 13mm;
+    font:
+      520 10pt 'Instrument Sans Variable',
+      sans-serif;
+  }
+  @bottom-right {
+    content: counter(page) '   /   ' counter(pages);
+    margin-right: 13mm;
+    font:
+      520 10pt 'Instrument Sans Variable',
+      sans-serif;
+  }
 }
 @media print {
+  html {
+    font-size: 12.5px;
+  }
   body {
-    padding: 0;
+    max-width: none;
+    padding: 0 13mm;
     print-color-adjust: exact;
+    font-size: 1.2rem;
   }
   header nav,
   fieldset,
   .downloads,
-  .row a {
+  .row a,
+  .assets a,
+  footer p {
     display: none;
   }
-  .intro,
+  header {
+    padding-top: 11mm;
+  }
+  .intro {
+    padding: 2rem 0;
+  }
+  h1 {
+    font-size: 5.3rem;
+  }
+  h2 {
+    font-size: 2.95rem;
+  }
   section {
-    padding-block: 1.4rem;
-  }
-  .logos {
-    margin-top: 1rem;
-  }
-  .logos figure > div {
-    height: 5rem;
-  }
-  .logos::before {
-    content: attr(aria-label);
-    grid-column: 1/-1;
-    margin: 0.75rem 1rem 0;
-    font: 600 0.9rem var(--site-font-ui);
+    padding-block: 2.4rem;
   }
   #color,
   #sharing {
     break-before: page;
+    border: 0;
+    padding-top: 14mm;
+  }
+  .logos {
+    margin-top: 1.35rem;
+    break-inside: avoid;
+  }
+  .logos figure > div {
+    height: 5.2rem;
+  }
+  .logos::before {
+    content: attr(aria-label);
+    grid-column: 1/-1;
+    margin: 1rem 1.1rem 0;
+    font: 600 0.98rem var(--site-font-ui);
+  }
+  .logos figcaption {
+    font-size: 0.93rem;
+  }
+  .proof {
+    padding: 1.8rem;
+  }
+  .proof li {
+    font-size: 1.06rem;
+  }
+  .proof i {
+    height: 6rem;
+  }
+  .example {
+    font-size: 2.3rem;
   }
   .cards {
-    gap: 1.2rem 2rem;
+    gap: 1.5rem;
   }
   .cards img {
-    max-height: 255px;
-    width: auto;
+    width: 100%;
+    height: auto;
+  }
+  .assets {
+    gap: 1.5rem;
+  }
+  footer .print-only {
+    display: block;
+    max-width: 68ch;
+    margin: 0 auto;
+  }
+  footer {
+    padding: 0;
+    font-size: 1rem;
   }
 }

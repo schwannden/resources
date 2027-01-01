@@ -37,6 +37,8 @@ export async function dataLayerEntries(page: Page): Promise<unknown[][]> {
   return page.evaluate(() => {
     const dataLayer =
       (window as unknown as { dataLayer?: unknown[] }).dataLayer ?? ([] as unknown[]);
-    return dataLayer.map((entry) => Array.from(entry as ArrayLike<unknown>));
+    return dataLayer
+      .filter((entry) => entry !== null && typeof entry === 'object' && 'length' in entry)
+      .map((entry) => Array.from(entry as ArrayLike<unknown>));
   });
 }

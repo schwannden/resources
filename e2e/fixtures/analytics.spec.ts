@@ -31,6 +31,17 @@ test.describe('analytics opt-in build', () => {
     );
 
     expect(external).toEqual(['https://www.googletagmanager.com/gtag/js?id=G-TESTFIXTURE1']);
+    expect(
+      await page.evaluate(() => {
+        const dataLayer = (window as unknown as { dataLayer?: unknown[] }).dataLayer ?? [];
+        return dataLayer.find(
+          (entry) => entry !== null && typeof entry === 'object' && !('length' in entry),
+        );
+      }),
+    ).toEqual({
+      site_page_location: `${GA_URL}/`,
+      site_page_referrer: '',
+    });
     const entries = await dataLayerEntries(page);
     expect(entries.filter((entry) => entry[0] === 'config')).toEqual([
       [
@@ -41,6 +52,7 @@ test.describe('analytics opt-in build', () => {
           allow_google_signals: false,
           allow_ad_personalization_signals: false,
           cookie_flags: 'SameSite=Lax;Secure',
+          page_location: `${GA_URL}/`,
         },
       ],
     ]);

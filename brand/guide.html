@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{zh}} · {{en}} · Brand kit</title>
+    <link rel="icon" href="web/favicon.svg" />
+    <link rel="stylesheet" href="fonts/fonts.css" />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="guide.css" />
+  </head>
+  <body id="top" class="site-root">
+    <header>
+      <a class="name" href="#top">
+        <img src="web/favicon.svg" alt="" width="40" height="40" />
+        <span lang="zh-TW">{{zh}}</span>
+        <span class="label">Brand kit</span>
+      </a>
+      <nav aria-label="Sections">
+        <a href="#logos">Logos</a>
+        <a href="#color">Color</a>
+        <a href="#type">Type</a>
+        <a href="#sharing">Sharing</a>
+        <a href="#icons">Icons</a>
+      </nav>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <p class="label byline">By {{creator}}</p>
+          <h1>{{en}}</h1>
+          <p class="subtitle"><span lang="zh-TW">{{taglineZh}}</span> <em>{{taglineEn}}</em></p>
+        </div>
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="art/windows-reverse.svg" />
+          <img
+            src="art/windows.svg"
+            alt="Overlapping windows with a book, sliders and a calculator"
+          />
+        </picture>
+      </div>
+
+      <section id="logos">
+        <div class="row">
+          <h2><span>01</span> Logos</h2>
+          <fieldset>
+            <legend>Logo treatment</legend>
+            <label><input type="radio" name="ink" value="color" checked />Color</label>
+            <label><input type="radio" name="ink" value="mono" />One ink</label>
+            <label><input type="radio" name="ink" value="reverse" />Reversed</label>
+          </fieldset>
+        </div>
+        <p>
+          Keep the red dot with the book. Leave at least one dot’s diameter clear on every side. Use
+          the supplied tile below 32 px. The SVG lettering is outlined.
+        </p>
+        {{logos}}
+      </section>
+
+      <section id="color">
+        <div class="row">
+          <h2><span>02</span> Color</h2>
+          <div class="downloads">
+            <a href="tokens.css" download>CSS tokens</a>
+            <a href="palette.json" download>Palette JSON</a>
+          </div>
+        </div>
+        <p>
+          Use ink on paper for reading and the accent for actions. Moss and gold belong in
+          illustrations. Reserve rules for decoration.
+        </p>
+        <div class="colors">{{colors}}</div>
+      </section>
+
+      <section id="type">
+        <div class="row">
+          <h2><span>03</span> Type and voice</h2>
+          <a href="fonts/fonts.css" download>Font styles</a>
+        </div>
+        <div class="samples">
+          <div>
+            <h3 class="label">Newsreader · Noto Serif TC</h3>
+            <p class="example" lang="zh-TW">{{footerZh}}</p>
+            <p>
+              Use serif type for titles and reading. Keep Chinese upright. Use English italics for
+              emphasis.
+            </p>
+          </div>
+          <div>
+            <h3 class="label">Instrument Sans · System UI</h3>
+            <p class="example controls">
+              <span lang="zh-TW">{{openZh}}</span> / {{openEn}} <span aria-hidden="true">→</span>
+            </p>
+            <p>
+              Use sans serif for navigation and controls. Write as the creator. Invite the reader to
+              try one specific action.
+            </p>
+          </div>
+        </div>
+        <blockquote>“{{introEn}}”</blockquote>
+        <p class="note">
+          Keep the CSS with the WOFF2 files in <code>fonts/</code>. The kit covers the lettering
+          shown here. For new text, check glyph coverage in both languages.
+        </p>
+      </section>
+
+      <section id="sharing">
+        <h2><span>04</span> Sharing cards</h2>
+        <p>
+          Match the card to the destination and language. Use the 1200 × 630 PNG for link previews.
+          The kestrel and landscape belong to the Poetry Reader.
+        </p>
+        <div class="cards">{{cards}}</div>
+      </section>
+
+      <section id="icons">
+        <h2><span>05</span> Icons and illustrations</h2>
+        <div class="assets">
+          <img class="profile" src="avatar.png" alt="Open book in a circular profile crop" />
+          <div>
+            <h3>Profile and browser</h3>
+            <p>Use the square avatar for round crops. Keep the dot inside the circle.</p>
+            <a href="avatar.png" download>Profile PNG</a>
+            <a href="web/favicon.svg" download>Favicon SVG</a>
+            <a href="web/favicon.ico" download>ICO</a>
+          </div>
+          <div>
+            <h3>Home screen</h3>
+            <p>Keep the full tile. The maskable icon leaves room for the device to crop it.</p>
+            <a href="web/apple-touch-icon.png" download>Apple</a>
+            <a href="web/brand/icon-192.png" download>192 px</a>
+            <a href="web/brand/icon-512.png" download>512 px</a>
+            <a href="web/brand/maskable-512.png" download>Maskable</a>
+            <a href="web/site.webmanifest" download>Manifest</a>
+          </div>
+          <div>
+            <h3>Line art</h3>
+            <p>Use the windows to introduce the collection and the sprig to separate sections.</p>
+            <a href="art/windows.svg" download>Windows</a>
+            <a href="art/windows-reverse.svg" download>Windows on dark</a>
+            <a href="art/sprig.svg" download>Sprig</a>
+            <a href="art/sprig-reverse.svg" download>Sprig on dark</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="art/sprig-reverse.svg" />
+        <img src="art/sprig.svg" alt="" width="120" />
+      </picture>
+      <p>
+        <a href="rights.txt">Brand rights and image credits</a> apply to these assets. The site’s
+        code license excludes the identity and artwork.
+      </p>
+      <p>
+        Font licenses · <a href="fonts/OFL-newsreader.txt">Newsreader</a> ·
+        <a href="fonts/OFL-noto-serif-tc.txt">Noto Serif TC</a> ·
+        <a href="fonts/OFL-instrument-sans.txt">Instrument Sans</a>
+      </p>
+      <p class="print-only">
+        The code license excludes the identity and artwork. See <code>rights.txt</code> in the kit
+        for permissions, image credits and the SIL Open Font Licenses.
+      </p>
+    </footer>
+  </body>
+</html>

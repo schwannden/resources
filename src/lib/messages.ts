@@ -1,4 +1,4 @@
-import { SITE_NAME, SITE_TAGLINE, type Locale } from './site';
+import { SITE_CREATOR, SITE_NAME, SITE_TAGLINE, type Locale } from './site.ts';
 
 const zh = {
   skipToContent: '跳至主要內容',
@@ -10,8 +10,8 @@ const zh = {
   footerTagline: '把想法寫進網頁，留在字裡行間。',
   footerNavLabel: '頁尾導覽',
   sitemap: '網站地圖',
-  homeTitle: `${SITE_NAME['zh-TW']} · Schwannden 的${SITE_TAGLINE['zh-TW']}`,
-  homeEyebrow: 'Schwannden',
+  homeTitle: `${SITE_NAME['zh-TW']} · ${SITE_CREATOR} 的${SITE_TAGLINE['zh-TW']}`,
+  homeEyebrow: SITE_CREATOR,
   directoryHeading: '目錄',
   directoryCount: (count: number) => `共 ${count} 個資源`,
   featuredLabel: '精選作品',
@@ -75,11 +75,11 @@ const en: Messages = {
   search: 'Search',
   categories: 'Categories',
   tags: 'Tags',
-  footerTagline: 'Interactive essays, illustrations and tools by Schwannden.',
+  footerTagline: `Interactive essays, illustrations and tools by ${SITE_CREATOR}.`,
   footerNavLabel: 'Footer',
   sitemap: 'Sitemap',
-  homeTitle: `${SITE_NAME.en} · Schwannden’s apps and widgets`,
-  homeEyebrow: 'Schwannden',
+  homeTitle: `${SITE_NAME.en} · ${SITE_CREATOR}’s apps and widgets`,
+  homeEyebrow: SITE_CREATOR,
   directoryHeading: 'Directory',
   directoryCount: (count: number) => `${count} ${count === 1 ? 'resource' : 'resources'}`,
   featuredLabel: 'Featured work',

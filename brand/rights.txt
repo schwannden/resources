@@ -1,0 +1,27 @@
+行間 / Between the Lines
+Created by Schwannden
+
+Use these files to identify the directory and its editions. The site's MIT
+license covers the reusable code. The name, logo, illustrations, preview
+cards and editorial content retain their own rights. The kit grants no
+general permission to reuse them or imply endorsement.
+
+The Poetry Reader previews reuse the directory cover, with a kestrel
+adapted from Nederlandsche vogelen (plate 227pl, KB, National Library of
+the Netherlands) and a Welsh landscape after David Cox (Yale Center
+for British Art). Keep the artwork with the reader. The source records
+and individual terms are listed in the Poetry Reader credits.
+
+Newsreader, Instrument Sans and Noto Serif TC are bundled as unmodified
+web font subsets from Fontsource under SIL Open Font License 1.1.
+Keep each font with its copyright notice and license in fonts/OFL-*.txt.
+The outlined logos require no installed fonts.
+
+Content rights
+https://github.com/schwannden/resources/blob/main/CONTENT-LICENSE.md
+
+Poetry Reader credits and original image records
+https://resources.schwannden.com/assets/poetry/THIRD-PARTY-NOTICES.md
+
+Font and software notices
+https://github.com/schwannden/resources/blob/main/THIRD-PARTY-NOTICES.md

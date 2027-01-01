@@ -6,7 +6,7 @@
 
 I make interactive essays, illustrations and small web apps. This is where I publish them. Each project lives in one folder and gets a shareable URL in Traditional Chinese and English.
 
-[![Between the Lines, apps and widgets by Schwannden](src/assets/og-en.png)](https://resources.schwannden.com/en/)
+[![Between the Lines, apps and widgets by Schwannden](public/og-image-en.png)](https://resources.schwannden.com/en/)
 
 The first project is [The Poetry Reader](src/resources/poetry/). Follow along with 27 English recordings, tap a word for a note or browse manuscripts and early editions. Change language at any point to read the same passage in the other edition. The directory and all apps remember that choice together.
 
@@ -21,6 +21,10 @@ npm run dev
 ```
 
 Open [the English directory](http://localhost:4321/en/) or [the Traditional Chinese directory](http://localhost:4321/).
+
+## Use the brand kit
+
+Run `npm run brand:kit` after setup. Open `.local/brand-kit/index.html` for outlined logos, light and dark colors, fonts, icons, sharing cards and rights. The [brand and design guide](docs/brand.md) covers directory and app layouts and how to regenerate and check artwork.
 
 ## Publish an HTML project
 

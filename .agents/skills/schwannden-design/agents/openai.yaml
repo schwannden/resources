@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Between the Lines design'
+  short_description: 'Design or review the bilingual directory and app layouts'
+  default_prompt: 'Use $schwannden-design to review the 行間 / Between the Lines interface in both languages and themes.'

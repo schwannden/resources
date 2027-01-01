@@ -6,6 +6,12 @@ export const DEFAULT_LOCALE: Locale = 'zh-TW';
 
 export const SITE_ORIGIN = 'https://resources.schwannden.com';
 
+export const SITE_CREATOR = 'Schwannden';
+
+export function socialFile(locale: Locale): string {
+  return locale === DEFAULT_LOCALE ? 'og-image.png' : 'og-image-en.png';
+}
+
 export const SITE_NAME: Record<Locale, string> = {
   'zh-TW': '行間',
   en: 'Between the Lines',

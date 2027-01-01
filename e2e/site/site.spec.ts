@@ -98,6 +98,71 @@ async function expectNoOverflow(page: Page): Promise<void> {
 }
 
 test.describe('production site shell', () => {
+  test('uses the directory palette for the book in both color schemes', async ({ page }) => {
+    for (const [colorScheme, paper, ink, accent] of [
+      ['light', '#f6efe1', 'rgb(32, 26, 21)', 'rgb(155, 47, 33)'],
+      ['dark', '#15120f', 'rgb(243, 234, 217)', 'rgb(242, 145, 124)'],
+    ] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.goto('/');
+      await expect(
+        page.locator(`meta[name="theme-color"][media="(prefers-color-scheme: ${colorScheme})"]`),
+      ).toHaveAttribute('content', paper);
+      for (const selector of ['.site-brand__mark', '.site-footer__mark']) {
+        const mark = page.locator(selector);
+        await expect(mark).toHaveAttribute('aria-hidden', 'true');
+        await expect(mark.locator('path').first()).toHaveCSS('stroke', ink);
+        await expect(mark.locator('circle')).toHaveCSS('fill', accent);
+      }
+    }
+  });
+
+  test('shares the browser icons and selects the right card for each edition', async ({
+    page,
+    request,
+  }) => {
+    for (const [path, image, alt] of [
+      ['/', '/og-image.png', messages['zh-TW'].siteOgAlt],
+      ['/en/', '/og-image-en.png', messages.en.siteOgAlt],
+      ['/poetry/', '/assets/poetry/og-image.png', '英詩選讀 · 行間'],
+      [
+        '/en/poetry/hopkins/the-windhover/',
+        '/assets/poetry/og-image-en.png',
+        'The Poetry Reader · Between the Lines',
+      ],
+    ] as const) {
+      await page.goto(path);
+      await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute(
+        'href',
+        '/favicon.svg',
+      );
+      await expect(page.locator('link[rel="icon"][sizes="16x16 32x32 48x48"]')).toHaveAttribute(
+        'href',
+        '/favicon.ico',
+      );
+      await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
+        'href',
+        '/apple-touch-icon.png',
+      );
+      await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
+        'href',
+        '/site.webmanifest',
+      );
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+        'content',
+        ORIGIN + image,
+      );
+      await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', alt);
+      await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
+        'content',
+        ORIGIN + image,
+      );
+      const response = await request.get(image);
+      expect(response.status()).toBe(200);
+      expect(response.headers()['content-type']).toBe('image/png');
+    }
+  });
+
   test('serves the Chinese home page with metadata, shell and working links', async ({
     page,
     request,

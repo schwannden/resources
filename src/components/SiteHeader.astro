@@ -1,5 +1,5 @@
 ---
-import BrandMark from './art/BrandMark.astro';
+import BrandMark from '../../brand/mark.svg';
 import type { Catalog } from '../lib/catalog';
 import { messages } from '../lib/messages';
 import { buildNavLinks, localeSwitchLink, type NavKey } from '../lib/navigation';
@@ -24,7 +24,7 @@ const homeHref = localizePath(locale, '');
 <header class="site-header">
   <div class="site-header__inner mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-5 py-3.5 sm:px-8">
     <a class="site-brand" href={homeHref}>
-      <BrandMark class="site-brand__mark" />
+      <BrandMark aria-hidden="true" focusable="false" class="site-brand__mark" />
       <span class="site-brand__text">
         <span class="site-brand__name">{SITE_NAME[locale]}</span>
         <span class="site-brand__tagline">{SITE_TAGLINE[locale]}</span>

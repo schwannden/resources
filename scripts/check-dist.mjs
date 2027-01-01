@@ -2,6 +2,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import * as cheerio from 'cheerio';
+import sharp from 'sharp';
 import { parse as parseYaml } from 'yaml';
 import { DEFAULT_LOCALE, LOCALES, SITE_ORIGIN, otherLocale } from '../src/lib/site.ts';
 import { parseGaId } from '../src/lib/analytics.ts';
@@ -62,6 +63,12 @@ for (const abs of files) {
   if (/\.(?:map|ts|tsx)$/.test(rel)) fail(`Unexpected build file: ${rel}`);
   if (/^(?:node_modules|knowledge|vault|private|secrets)$/i.test(rel.split('/')[0])) {
     fail(`Unexpected directory in dist: ${rel}`);
+  }
+  if (/^(?:assets\/[^/]+\/)?og-image(?:-en)?\.png$/.test(rel)) {
+    const image = await sharp(abs).metadata();
+    if (image.format !== 'png' || image.width !== 1200 || image.height !== 630) {
+      fail(`${rel}: sharing cards must be 1200 × 630 PNGs to match the page metadata`);
+    }
   }
 }
 
@@ -215,6 +222,16 @@ for (const rel of relFiles.filter((path) => path.endsWith('.html')).sort()) {
     const ogImage = $('meta[property="og:image"]').attr('content') ?? '';
     if (ogImage && !ogImage.startsWith(`${origin}/`)) {
       fail(`${rel}: og:image is not an absolute local URL: ${ogImage}`);
+    } else if (ogImage && !resolvesLocal(new URL(ogImage).pathname)) {
+      fail(`${rel}: missing sharing image: ${ogImage}`);
+    }
+    const imageAlt = $('meta[property="og:image:alt"]').attr('content');
+    if (
+      !imageAlt?.trim() ||
+      $('meta[name="twitter:image:alt"]').attr('content') !== imageAlt ||
+      $('meta[name="twitter:image"]').attr('content') !== ogImage
+    ) {
+      fail(`${rel}: sharing image and alt text must agree across social previews`);
     }
     if (!$('meta[name="twitter:card"]').attr('content')) fail(`${rel}: missing twitter:card`);
 

@@ -92,6 +92,7 @@ locales:
 - A draft needs at least one complete translation. Publishing requires **both** `zh-TW` and `en` titles and descriptions, including every nested page. Titles allow 120 characters and descriptions 400.
 - Category and tags are optional. Use up to 12 unique tag keys. Add both labels for new keys in [taxonomy.ts](../src/lib/taxonomy.ts). A missing label fails the build.
 - An optional `cover: ./assets/cover.webp` points to a local WebP, PNG, JPEG, AVIF or SVG under the resource folder. Astro processes published covers. Prefer artwork without text so both cards can share it.
+- For dedicated sharing cards, add 1200 × 630 PNGs at `public/assets/<id>/og-image.png` (Traditional Chinese) and `public/assets/<id>/og-image-en.png` (English). Match the edition’s title and the [design guide](brand.md). Root and nested links use the app card for that edition. Without one, they use the cover or the localized directory preview. Check usage rights and the resulting alt text. The directory card still uses `cover`.
 - Keep unprocessed media in `public/assets/moon-phases/` and use paths like `/assets/moon-phases/clip.mp3`. Record source links, attribution and distribution rights.
 - A draft has no pages, cards, search results or sitemap entries. The build removes its namespaced public media. **Files pushed to a public branch are public**, including drafts.
 

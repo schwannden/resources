@@ -2,10 +2,10 @@
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities) source(none);
 
+@import './brand.css' layer(base);
+
 @source '../layouts/**/*.astro';
 @source '../components/**/*.{astro,tsx}';
-/* The SVG transform attribute in illustrations is unrelated to the transform utility. */
-@source not '../components/art';
 @source '../pages/**/*.astro';
 
 /* ---------------------------------------------------------------------------
@@ -15,42 +15,13 @@
 
 .site-body {
   margin: 0;
-  background: #f6efe1;
-  color: #201a15;
-}
-
-@media (prefers-color-scheme: dark) {
-  .site-body {
-    background: #15120f;
-    color: #f3ead9;
-  }
+  background: var(--site-paper);
+  color: var(--site-ink);
 }
 
 @layer base {
   .site-root {
     color-scheme: light dark;
-    --site-paper: #f6efe1;
-    --site-paper-raised: #fdf8ee;
-    --site-paper-deep: #eae0cb;
-    --site-ink: #201a15;
-    --site-ink-soft: #4c4035;
-    --site-ink-faint: #6f6253;
-    --site-rule: #d5c6ad;
-    --site-rule-strong: #b7a586;
-    --site-accent: #9b2f21;
-    --site-accent-deep: #7a2117;
-    --site-accent-contrast: #fdf8ee;
-    --site-moss: #3d5a47;
-    --site-moss-soft: #e1e8db;
-    --site-gold: #8a6624;
-    --site-shadow: rgba(32, 26, 21, 0.12);
-    --site-font-display:
-      'Newsreader Variable', 'Noto Serif TC Variable', 'Songti TC', 'PMingLiU', Georgia, serif;
-    --site-font-reading:
-      'Newsreader Variable', 'Noto Serif TC Variable', 'Songti TC', Cambria, serif;
-    --site-font-ui:
-      'Instrument Sans Variable', 'PingFang TC', 'Noto Sans TC', system-ui, sans-serif;
-
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -62,26 +33,6 @@
     font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .site-root {
-      --site-paper: #15120f;
-      --site-paper-raised: #1e1915;
-      --site-paper-deep: #2a231c;
-      --site-ink: #f3ead9;
-      --site-ink-soft: #d2c5b1;
-      --site-ink-faint: #a99b86;
-      --site-rule: #3a3027;
-      --site-rule-strong: #5a4a3b;
-      --site-accent: #f2917c;
-      --site-accent-deep: #f7b3a3;
-      --site-accent-contrast: #1a110e;
-      --site-moss: #9fc0a8;
-      --site-moss-soft: #1f2a22;
-      --site-gold: #d9b36c;
-      --site-shadow: rgba(0, 0, 0, 0.45);
-    }
   }
 
   .site-root *,
@@ -309,9 +260,9 @@
   .site-main {
     flex: 1 1 auto;
     width: 100%;
-    max-width: 78rem;
+    max-width: var(--site-measure);
     margin-inline: auto;
-    padding: clamp(2.25rem, 5vw, 4.25rem) clamp(1.25rem, 5vw, 2.75rem) clamp(4rem, 8vw, 6.5rem);
+    padding: clamp(2.25rem, 5vw, 4.25rem) var(--site-gutter) clamp(4rem, 8vw, 6.5rem);
   }
 
   .site-main--embedded {
@@ -926,9 +877,9 @@
     box-sizing: border-box;
     width: 100%;
     height: 360px;
-    border: 1px solid var(--site-rule, #d8cbb4);
+    border: 1px solid var(--site-rule);
     border-radius: 12px;
-    background: #fffdf8;
+    background: var(--site-widget-paper);
   }
 
   .resource-page {

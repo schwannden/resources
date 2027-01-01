@@ -4,6 +4,7 @@ This is the public source for [行間](https://resources.schwannden.com/) and [B
 
 ## Choose the workflow
 
+- For logos, icons, sharing cards, palettes and offline exports, use [schwannden-brand](.agents/skills/schwannden-brand/SKILL.md). For interface, layout or illustration work, use [schwannden-design](.agents/skills/schwannden-design/SKILL.md). Both follow the [brand and design guide](docs/brand.md). Keep the book and red dot, both names and the Schwannden credit. Edit masters and tokens, regenerate the web files with `npm run brand:generate` and run `npm run brand:check`. Review both themes and editions at desktop and phone sizes.
 - To create, migrate, translate or edit an app, use [author-resource](.agents/skills/author-resource/SKILL.md) and [Adding a resource](docs/adding-a-resource.md). For existing apps, find the manifest by ID, preserve URLs and compare against the supplied original in both languages.
 - To check a resource or review a migration, use [verify-resource](.agents/skills/verify-resource/SKILL.md). The shared browser journey discovers all published apps. Add coverage for the app’s distinctive interaction.
 - For shared framework work, read [architecture](docs/architecture.md). The catalog, URL and metadata helpers live in `src/lib/`. Shared layouts, components and discovery live in `src/layouts/`, `src/components/` and `src/integrations/`. Keep these skills in `.agents/skills/` and use the existing links for other clients.
@@ -20,7 +21,7 @@ This is the public source for [行間](https://resources.schwannden.com/) and [B
 
 Use Node.js `24.18.0` and npm `11.16.0`. Run `npm ci` and install Chromium as described in [development](docs/development.md). Use npm for dependency changes and keep `package-lock.json` as the only dependency lockfile. Run `npm run format` and `npm run validate` before committing. [Testing](docs/testing.md) describes the browser and build checks.
 
-Keep generated output, screenshots, credentials, account details, private plans and local paths out of Git and public PRs. Put browser evidence under ignored `test-results/` and scratch files under ignored `.local/`. Check distribution rights and credits before pushing.
+Commit the web exports in `public/` with their brand sources. Keep builds, offline kits, screenshots, credentials, account details, private plans and local paths out of Git and public PRs. Put browser evidence under ignored `test-results/` and scratch files under ignored `.local/`. Check distribution rights and credits before pushing.
 
 [Publishing](docs/publishing.md) uses only [ci.yml](.github/workflows/ci.yml) and its pinned reusable workflows. PRs run read-only validation. A checked merge to `main` deploys one immutable build to `schwannden-resources`. Manual dispatch on `main` restores a verified version. Publish only when requested. Avoid direct deployments, additional workflows, alternate origins, preview URLs, routes and integrations that write to `main`. Branch protection, secrets, DNS and rollout remain owner-controlled. GA4 stays off unless a reviewed workflow and consent change enables it.
 

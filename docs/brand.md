@@ -11,7 +11,7 @@
 
 ## Get the kit
 
-After [setup](development.md), run `npm run brand:kit`. Open `.local/brand-kit/index.html` in a browser. The guide works offline. Use the radio buttons to compare backgrounds. Keep the folder together so the guide can find all its artwork and fonts.
+After [setup](development.md), run `npm run brand:kit`. Open `.local/brand-kit/index.html` in a browser. The guide works offline. Use the radio buttons to compare backgrounds and the download links to save a copy of a file. The guide embeds those copies so you can save a logo without leaving the page. Keep the folder together for the previews, fonts and credits.
 
 | Need                               | File in the kit                                                                                                                                                        |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -1,5 +1,5 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { messages } from '../../src/lib/messages.ts';
 import { LOCALES, SITE_CREATOR, SITE_NAME, SITE_TAGLINE, socialFile } from '../../src/lib/site.ts';
 import { artwork, dark, light, logo, png, tile, tokens } from './art.mjs';
@@ -69,6 +69,20 @@ function guide() {
   });
 }
 
+// With file://, browsers can ignore download on a relative link and navigate
+// away from the guide. Embed just the downloadable files in those links.
+function embedDownloads(html, files) {
+  return html.replace(/href="([^"]+)"\s+download\b/g, (_, path) => {
+    const data = files.get(path);
+    if (!data) throw new Error(`Missing guide download: ${path}`);
+    const name = path.startsWith('web/assets/poetry/')
+      ? 'poetry-' + basename(path)
+      : basename(path);
+    const payload = Buffer.from(data).toString('base64');
+    return `title="${path}" download="${name}" href="data:application/octet-stream;base64,${payload}"`;
+  });
+}
+
 // Keep the full kit out of public/. Tests can inspect the same files in memory.
 export async function kitFiles() {
   const files = new Map();
@@ -91,10 +105,10 @@ export async function kitFiles() {
   files.set('tokens.css', tokens);
   files.set('palette.json', JSON.stringify({ light, dark }, null, 2) + '\n');
   const html = guide();
-  files.set('index.html', html);
   files.set('guide.css', readFileSync('brand/guide.css'));
   for (const [name, data] of kitFonts(html)) files.set('fonts/' + name, data);
   files.set('rights.txt', readFileSync('brand/rights.txt'));
+  files.set('index.html', embedDownloads(html, files));
   return files;
 }
 

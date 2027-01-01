@@ -138,6 +138,20 @@ it('links every logo, offline font, license and artwork from the guide', async (
   const html = file('index.html').toString();
   expect(html).not.toMatch(/\{\{\w+\}\}/);
   const $ = load(html);
+  const names = new Set<string>();
+  const prefix = 'data:application/octet-stream;base64,';
+  for (const el of $('a[download]')) {
+    const link = $(el);
+    const path = link.attr('title')!;
+    const name = link.attr('download')!;
+    const url = link.attr('href')!;
+    expect(name, path).toBeTruthy();
+    expect(names.has(name), name).toBe(false);
+    names.add(name);
+    expect(url.startsWith(prefix), path).toBe(true);
+    expect(Buffer.from(url.slice(prefix.length), 'base64').equals(file(path)), path).toBe(true);
+    link.attr('href', path);
+  }
   const paths = $('[href],[src],[srcset]')
     .toArray()
     .map((el) => $(el).attr('href') ?? $(el).attr('src') ?? $(el).attr('srcset')!);

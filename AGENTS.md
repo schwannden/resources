@@ -23,7 +23,7 @@ Use Node.js `24.18.0` and npm `11.16.0`. Run `npm ci`, install Chromium and see 
 
 Commit the web exports in `public/` with their brand sources. Keep builds, offline kits, screenshots, credentials, account details, private plans and local paths out of Git and public PRs. Put browser evidence under ignored `test-results/` and scratch files under ignored `.local/`. Check distribution rights and credits before pushing.
 
-[Publishing](docs/publishing.md) uses only [ci.yml](.github/workflows/ci.yml) and its pinned reusable workflows. PRs run read-only validation. A checked merge to `main` deploys one immutable build to `schwannden-resources`. Manual dispatch on `main` restores a verified version. Publish only when requested. Avoid direct deployments, additional workflows, alternate origins, preview URLs, routes and integrations that write to `main`. Branch protection, secrets, DNS and rollout remain owner-controlled. GA4 stays off unless a reviewed workflow and consent change enables it.
+[Publishing](docs/publishing.md) uses only [ci.yml](.github/workflows/ci.yml) and its pinned reusable workflows. PRs run read-only validation. A checked merge to `main` deploys one immutable build to `schwannden-resources`. Manual dispatch on `main` restores a verified version. Publish only when requested. Avoid direct deployments, additional workflows, alternate origins, preview URLs, routes and integrations that write to `main`. Branch protection, secrets, DNS and rollout remain owner-controlled. Public GA4 collection runs through the consent gate when the workflow supplies the measurement ID. Keep the consent gate, GPC and DNT handling, URL cleaning and tests intact.
 
 ## Shared practices
 

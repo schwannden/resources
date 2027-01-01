@@ -375,7 +375,6 @@ test.describe('production site shell', () => {
   test('supports keyboard skip navigation and fits narrow viewports', async ({ page }) => {
     await guardExternal(page);
     await page.goto('/');
-    await dismissConsentIfPresent(page);
 
     await page.keyboard.press('Tab');
     const skip = page.locator('.site-skip');

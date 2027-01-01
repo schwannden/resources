@@ -53,7 +53,7 @@ Run `npm run build` before `npm run test:e2e` or `npm run preview`. `npm run tes
 
 ## Build inputs and dependencies
 
-Production uses `src/resources/`, `public/` and `dist/`. Tests use `RESOURCES_DIR`, `ASTRO_PUBLIC_DIR` and `ASTRO_OUT_DIR` for isolated trees. Leave `NEXT_PUBLIC_GA_ID` unset. GA4 remains deferred. A test fixture checks consent and privacy signals in isolation.
+Production uses `src/resources/`, `public/` and `dist/`. Tests use `RESOURCES_DIR`, `ASTRO_PUBLIC_DIR` and `ASTRO_OUT_DIR` for isolated trees. `NEXT_PUBLIC_GA_ID` is a public build input. Leave it unset for ordinary development. When set to a valid GA4 measurement ID, the site renders the consent notice and loads gtag only after acceptance. The gate honors Global Privacy Control and Do Not Track, removes query strings and fragments from reported locations, stores the choice under `site-analytics-consent`, and reopens from Analytics settings. A test fixture checks consent, reopening and privacy signals in isolation.
 
 Use npm to update exact versions and the single lockfile. Review the lockfile diff, run `npm audit` and `npm run validate` and separate routine updates from security fixes.
 

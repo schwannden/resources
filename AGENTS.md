@@ -27,4 +27,4 @@ Commit the web exports in `public/` with their brand sources. Keep builds, offli
 
 ## Shared practices
 
-Work directly in `schwannden/resources`. Use [development](.agents/skills/publishing-development/SKILL.md) for implementation and tests, [Git](.agents/skills/publishing-git/SKILL.md) for commits and PRs, and [release](.agents/skills/publishing-release/SKILL.md) for CI and recovery. Local product rules take precedence. The committed skills work offline. Review upgrades with their links and `skills-lock.json`. `npm run validate` checks them locally before the project checks.
+Work directly in `schwannden/resources`. Use [development](.agents/skills/publishing-development/SKILL.md) for implementation and tests, [Git](.agents/skills/publishing-git/SKILL.md) for commits and PRs, [release](.agents/skills/publishing-release/SKILL.md) for CI and recovery, and [analytics](.agents/skills/publishing-analytics/SKILL.md) for Search Console, GA4 and consent verification. Local product rules take precedence. The committed skills work offline. Review upgrades with their links and `skills-lock.json`. `npm run validate` checks them locally before the project checks.

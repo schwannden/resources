@@ -92,7 +92,9 @@ function makeEnv(options: FakeOptions = {}) {
 
 function dataLayerEntries(win: Window): unknown[][] {
   const dataLayer = (win as unknown as { dataLayer: unknown[] }).dataLayer;
-  return dataLayer.map((entry) => Array.from(entry as ArrayLike<unknown>));
+  return dataLayer
+    .filter((entry) => entry !== null && typeof entry === 'object' && 'length' in entry)
+    .map((entry) => Array.from(entry as ArrayLike<unknown>));
 }
 
 describe('analytics helpers', () => {
@@ -153,11 +155,19 @@ describe('analytics helpers', () => {
     expect(env.state.appended).toEqual([
       { async: true, src: 'https://www.googletagmanager.com/gtag/js?id=G-TEST1234' },
     ]);
+    expect((env.win as unknown as { dataLayer: unknown[] }).dataLayer[0]).toEqual({
+      site_page_location: 'https://site.test/en/search/',
+      site_page_referrer: 'https://ref.test/notes',
+    });
     const entries = dataLayerEntries(env.win);
     expect(entries).toHaveLength(3);
     expect(entries[0]?.[0]).toBe('js');
     expect(entries[0]?.[1]).toBeInstanceOf(Date);
-    expect(entries[1]).toEqual(['config', 'G-TEST1234', buildGtagConfig()]);
+    expect(entries[1]).toEqual([
+      'config',
+      'G-TEST1234',
+      buildGtagConfig('https://site.test/en/search/', 'https://ref.test/notes'),
+    ]);
     expect(entries[2]).toEqual([
       'event',
       'page_view',

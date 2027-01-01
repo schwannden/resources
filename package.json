@@ -21,6 +21,7 @@
     "format:check": "prettier --check .",
     "typecheck": "astro check --minimumFailingSeverity warning",
     "test": "vitest run",
+    "test:unit": "vitest run test/unit",
     "test:watch": "vitest",
     "build:fixtures": "node scripts/build-fixtures.mjs",
     "test:resources": "npm run build && npm run check:dist && playwright test e2e/site/resources.spec.ts",

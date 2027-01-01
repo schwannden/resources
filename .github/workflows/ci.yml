@@ -33,7 +33,7 @@ concurrency:
 jobs:
   validate:
     if: github.event_name == 'pull_request'
-    uses: schwannden/publishing-workflows/.github/workflows/validate.yml@aa65d7f45adf708c497954020ac3e61d5b47b790
+    uses: schwannden/publishing-workflows/.github/workflows/validate.yml@13b4e31d2174bdd7fa22aca65d45f10e049f7336
     with:
       worker: schwannden-resources
       hostname: resources.schwannden.com
@@ -43,7 +43,7 @@ jobs:
 
   publish:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    uses: schwannden/publishing-workflows/.github/workflows/deploy.yml@aa65d7f45adf708c497954020ac3e61d5b47b790
+    uses: schwannden/publishing-workflows/.github/workflows/deploy.yml@13b4e31d2174bdd7fa22aca65d45f10e049f7336
     with:
       worker: schwannden-resources
       hostname: resources.schwannden.com
@@ -58,7 +58,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: schwannden/publishing-workflows/.github/workflows/rollback.yml@aa65d7f45adf708c497954020ac3e61d5b47b790
+    uses: schwannden/publishing-workflows/.github/workflows/rollback.yml@13b4e31d2174bdd7fa22aca65d45f10e049f7336
     with:
       worker: schwannden-resources
       hostname: resources.schwannden.com
@@ -78,7 +78,7 @@ jobs:
     permissions:
       contents: read
       deployments: write
-    uses: schwannden/publishing-workflows/.github/workflows/record.yml@aa65d7f45adf708c497954020ac3e61d5b47b790
+    uses: schwannden/publishing-workflows/.github/workflows/record.yml@13b4e31d2174bdd7fa22aca65d45f10e049f7336
     with:
       worker: schwannden-resources
       hostname: resources.schwannden.com
@@ -93,7 +93,7 @@ jobs:
     permissions:
       contents: read
       deployments: write
-    uses: schwannden/publishing-workflows/.github/workflows/record.yml@aa65d7f45adf708c497954020ac3e61d5b47b790
+    uses: schwannden/publishing-workflows/.github/workflows/record.yml@13b4e31d2174bdd7fa22aca65d45f10e049f7336
     with:
       worker: schwannden-resources
       hostname: resources.schwannden.com

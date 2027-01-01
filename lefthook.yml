@@ -15,7 +15,7 @@ pre-push:
         - merge
         - rebase
     - name: unit-tests
-      run: npm test
+      run: npm run test:unit
       skip:
         - merge
         - rebase

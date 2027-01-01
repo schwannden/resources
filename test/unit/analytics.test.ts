@@ -27,6 +27,7 @@ function makeEnv(options: FakeOptions = {}) {
     appended: Array<{ async?: boolean; src?: string }>;
     accept?: () => void;
     decline?: () => void;
+    settingsClick?: () => void;
   } = {
     storage: new Map(),
     appended: [],
@@ -36,6 +37,7 @@ function makeEnv(options: FakeOptions = {}) {
   }
 
   const accept = {
+    focus: () => undefined,
     addEventListener: (_type: string, listener: () => void) => {
       state.accept = listener;
     },
@@ -43,6 +45,12 @@ function makeEnv(options: FakeOptions = {}) {
   const decline = {
     addEventListener: (_type: string, listener: () => void) => {
       state.decline = listener;
+    },
+  };
+  const settings = {
+    hidden: true,
+    addEventListener: (_type: string, listener: () => void) => {
+      state.settingsClick = listener;
     },
   };
   const banner = {
@@ -55,7 +63,12 @@ function makeEnv(options: FakeOptions = {}) {
   const doc = {
     title: 'Search',
     referrer: options.referrer ?? '',
-    querySelector: (selector: string) => (selector === '[data-analytics-consent]' ? banner : null),
+    querySelector: (selector: string) =>
+      selector === '[data-analytics-consent]'
+        ? banner
+        : selector === '[data-analytics-settings]'
+          ? settings
+          : null,
     createElement: () => ({}),
     head: { appendChild: (element: unknown) => state.appended.push(element as never) },
   } as unknown as Document;
@@ -74,7 +87,7 @@ function makeEnv(options: FakeOptions = {}) {
     },
   } as unknown as Window;
 
-  return { banner, doc, win, state };
+  return { banner, settings, doc, win, state };
 }
 
 function dataLayerEntries(win: Window): unknown[][] {
@@ -165,6 +178,7 @@ describe('initAnalyticsConsent', () => {
     const env = makeEnv();
     initAnalyticsConsent(env.doc, env.win);
     expect(env.banner.hidden).toBe(false);
+    expect(env.settings.hidden).toBe(true);
     expect(env.state.appended).toEqual([]);
     expect(env.state.accept).toBeTypeOf('function');
     expect(env.state.decline).toBeTypeOf('function');
@@ -175,6 +189,7 @@ describe('initAnalyticsConsent', () => {
     initAnalyticsConsent(env.doc, env.win);
     env.state.accept?.();
     expect(env.banner.hidden).toBe(true);
+    expect(env.settings.hidden).toBe(false);
     expect(env.state.storage.get(ANALYTICS_CONSENT_KEY)).toBe('granted');
     expect(env.state.appended).toHaveLength(1);
   });
@@ -184,8 +199,33 @@ describe('initAnalyticsConsent', () => {
     initAnalyticsConsent(env.doc, env.win);
     env.state.decline?.();
     expect(env.banner.hidden).toBe(true);
+    expect(env.settings.hidden).toBe(false);
     expect(env.state.storage.get(ANALYTICS_CONSENT_KEY)).toBe('denied');
     expect(env.state.appended).toEqual([]);
+    expect((env.win as unknown as Record<string, unknown>)['ga-disable-G-TEST1234']).toBe(true);
+  });
+
+  it('reopens consent settings and applies a changed decision', () => {
+    const env = makeEnv();
+    initAnalyticsConsent(env.doc, env.win);
+    env.state.decline?.();
+    expect(env.settings.hidden).toBe(false);
+
+    env.state.settingsClick?.();
+    expect(env.banner.hidden).toBe(false);
+    expect(env.settings.hidden).toBe(true);
+
+    env.state.accept?.();
+    expect(env.banner.hidden).toBe(true);
+    expect(env.settings.hidden).toBe(false);
+    expect(env.state.storage.get(ANALYTICS_CONSENT_KEY)).toBe('granted');
+    expect(env.state.appended).toHaveLength(1);
+    expect((env.win as unknown as Record<string, unknown>)['ga-disable-G-TEST1234']).toBe(false);
+
+    env.state.settingsClick?.();
+    env.state.decline?.();
+    expect(env.state.storage.get(ANALYTICS_CONSENT_KEY)).toBe('denied');
+    expect(env.state.appended).toHaveLength(1);
     expect((env.win as unknown as Record<string, unknown>)['ga-disable-G-TEST1234']).toBe(true);
   });
 
@@ -193,11 +233,13 @@ describe('initAnalyticsConsent', () => {
     const granted = makeEnv({ stored: 'granted' });
     initAnalyticsConsent(granted.doc, granted.win);
     expect(granted.banner.hidden).toBe(true);
+    expect(granted.settings.hidden).toBe(false);
     expect(granted.state.appended).toHaveLength(1);
 
     const denied = makeEnv({ stored: 'denied' });
     initAnalyticsConsent(denied.doc, denied.win);
     expect(denied.banner.hidden).toBe(true);
+    expect(denied.settings.hidden).toBe(false);
     expect(denied.state.appended).toEqual([]);
     expect((denied.win as unknown as Record<string, unknown>)['ga-disable-G-TEST1234']).toBe(true);
   });
@@ -207,15 +249,26 @@ describe('initAnalyticsConsent', () => {
       const env = makeEnv(options);
       initAnalyticsConsent(env.doc, env.win);
       expect(env.banner.hidden).toBe(true);
+      expect(env.settings.hidden).toBe(true);
       expect(env.state.appended).toEqual([]);
       expect((env.win as unknown as Record<string, unknown>)['ga-disable-G-TEST1234']).toBe(true);
     }
+  });
+
+  it('does not load a stored grant when a privacy signal is present', () => {
+    const env = makeEnv({ stored: 'granted', gpc: true });
+    initAnalyticsConsent(env.doc, env.win);
+    expect(env.banner.hidden).toBe(true);
+    expect(env.settings.hidden).toBe(true);
+    expect(env.state.appended).toEqual([]);
+    expect((env.win as unknown as Record<string, unknown>)['ga-disable-G-TEST1234']).toBe(true);
   });
 
   it('ignores an invalid measurement id', () => {
     const env = makeEnv({ gaId: 'not-a-ga-id' });
     initAnalyticsConsent(env.doc, env.win);
     expect(env.banner.hidden).toBe(true);
+    expect(env.settings.hidden).toBe(true);
     expect(env.state.appended).toEqual([]);
   });
 });

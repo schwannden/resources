@@ -64,6 +64,7 @@ const zh = {
   consentBody: '這個網站使用 Google Analytics 了解使用狀況，不會傳送搜尋字詞或頁面內容。',
   consentAccept: '允許分析',
   consentDecline: '拒絕',
+  consentSettings: '分析設定',
 };
 
 type Messages = typeof zh;
@@ -134,6 +135,7 @@ const en: Messages = {
     'This site uses Google Analytics to understand how the site is used. Search terms and page content are never sent.',
   consentAccept: 'Allow analytics',
   consentDecline: 'Decline',
+  consentSettings: 'Analytics settings',
 };
 
 export const messages: Record<Locale, Messages> = { 'zh-TW': zh, en };

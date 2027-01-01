@@ -50,6 +50,7 @@ function disableProvider(id: string, win: Window): void {
 
 export function loadAnalytics(id: string, win: Window = window, doc: Document = document): void {
   const analyticsWindow = win as AnalyticsWindow;
+  (win as unknown as Record<string, unknown>)[`ga-disable-${id}`] = false;
   if (analyticsWindow.__siteAnalyticsLoaded) return;
   analyticsWindow.__siteAnalyticsLoaded = true;
   analyticsWindow.dataLayer = analyticsWindow.dataLayer ?? [];
@@ -84,31 +85,42 @@ export function initAnalyticsConsent(doc: Document = document, win: Window = win
   const id = parseGaId(banner.dataset.gaId);
   if (!id) return;
 
+  const settings = doc.querySelector<HTMLButtonElement>('[data-analytics-settings]');
   const accept = banner.querySelector<HTMLButtonElement>('[data-analytics-accept]');
   const decline = banner.querySelector<HTMLButtonElement>('[data-analytics-decline]');
 
+  const showNotice = (visible: boolean): void => {
+    banner.hidden = !visible;
+    if (settings) settings.hidden = visible;
+  };
+
   const decide = (consent: AnalyticsConsent): void => {
     writeConsent(win, consent);
-    banner.hidden = true;
+    showNotice(false);
     if (consent === 'granted') loadAnalytics(id, win, doc);
     else disableProvider(id, win);
   };
 
-  const stored = readConsent(win);
-  if (isAnalyticsConsent(stored)) {
-    banner.hidden = true;
-    if (stored === 'granted') loadAnalytics(id, win, doc);
-    else disableProvider(id, win);
-    return;
-  }
-
   if (hasPrivacySignal(win)) {
-    banner.hidden = true;
+    showNotice(false);
+    if (settings) settings.hidden = true;
     disableProvider(id, win);
     return;
   }
 
-  banner.hidden = false;
-  accept?.addEventListener('click', () => decide('granted'), { once: true });
-  decline?.addEventListener('click', () => decide('denied'), { once: true });
+  const stored = readConsent(win);
+  if (isAnalyticsConsent(stored)) {
+    showNotice(false);
+    if (stored === 'granted') loadAnalytics(id, win, doc);
+    else disableProvider(id, win);
+  } else {
+    showNotice(true);
+  }
+
+  accept?.addEventListener('click', () => decide('granted'));
+  decline?.addEventListener('click', () => decide('denied'));
+  settings?.addEventListener('click', () => {
+    showNotice(true);
+    accept?.focus();
+  });
 }

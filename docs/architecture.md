@@ -32,7 +32,13 @@ See [Adding a resource](adding-a-resource.md) for the files and working examples
 | `/search/`                                  | Available from three published resources. Server-rendered list with client-side filtering, `noindex` and no sitemap entry |
 | `/categories/`, `/tags/` and their subpages | Visible when two published resources share a category or tag. Both labels come from [taxonomy.ts](../src/lib/taxonomy.ts) |
 
-[SEO helpers](../src/lib/seo.ts) build an absolute canonical, reciprocal `hreflang` links for both languages and `x-default`, localized Open Graph and Twitter metadata, and JSON-LD. The default sharing images are `src/assets/og-zh-TW.png` and `src/assets/og-en.png`. A resource cover can override them. [Feeds](../src/lib/feeds.ts) use the same routes for `/sitemap.xml` and link it from `/robots.txt`.
+[SEO helpers](../src/lib/seo.ts) build an absolute canonical, reciprocal `hreflang` links for both languages and `x-default`, localized Open Graph and Twitter metadata, and JSON-LD. [Feeds](../src/lib/feeds.ts) use the same routes for `/sitemap.xml` and link it from `/robots.txt`.
+
+## Identity and sharing
+
+[SVG masters](../brand/) render inline in the directory. [Brand tokens](../src/styles/brand.css) supply light and dark colors to the shell and [exporter](../scripts/brand/). [BaseLayout](../src/layouts/BaseLayout.astro) links the shared browser and device icons and web manifest for all pages. The offline [brand kit](brand.md) stays outside the build.
+
+[Sharing images](../src/lib/og-image.ts) default to `/og-image.png` and `/og-image-en.png`. Resource pages prefer a same-language card under `/assets/<id>/`, then the regular cover, then the localized default. Nested pages retain their own metadata and can share the app’s picture. [Fixture builds](../scripts/fixture-public.ts) stage only the shared icons and directory cards alongside the fixture’s own media.
 
 ## Poetry Reader
 

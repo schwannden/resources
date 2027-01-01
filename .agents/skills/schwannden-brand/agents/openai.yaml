@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Between the Lines brand kit'
+  short_description: 'Export and verify 行間 logos, icons and sharing cards'
+  default_prompt: 'Use $schwannden-brand to export and check the 行間 / Between the Lines brand kit.'

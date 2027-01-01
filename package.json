@@ -9,6 +9,9 @@
   },
   "packageManager": "npm@11.16.0",
   "scripts": {
+    "brand:generate": "node scripts/brand/site.mjs",
+    "brand:check": "vitest run test/unit/brand.test.ts",
+    "brand:kit": "node scripts/brand/kit.mjs",
     "new:resource": "node scripts/new-resource.ts",
     "dev": "astro dev",
     "build": "astro build",
@@ -52,9 +55,12 @@
     "eslint-config-prettier": "10.2.0",
     "eslint-plugin-astro": "3.2.3",
     "eslint-plugin-react-hooks": "7.1.1",
+    "fontverter": "2.1.0",
     "globals": "17.15.1",
+    "harfbuzzjs": "1.6.4",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
+    "sharp": "0.35.6",
     "typescript": "6.0.3",
     "typescript-eslint": "8.79.0",
     "vitest": "5.1.2"

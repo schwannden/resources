@@ -6,7 +6,7 @@
 
 我把想法做成互動網頁，從圖解、文章到小工具，都收在這裡。每件作品各有一個資料夾，繁體中文和英文版也都有自己的網址，可以直接分享。
 
-[![行間，Schwannden 的網頁應用與小工具](src/assets/og-zh-TW.png)](https://resources.schwannden.com/)
+[![行間，Schwannden 的網頁應用與小工具](public/og-image.png)](https://resources.schwannden.com/)
 
 第一件作品是[英詩選讀](src/resources/poetry/)，收錄二十七首詩。讀中文譯詩時，點選畫線的詞語，就能看到對應的英文原詞與中文解說。兩個版本共用英語朗讀。切換語言後，目錄和所有作品都會沿用你的選擇。
 
@@ -21,6 +21,10 @@ npm run dev
 ```
 
 啟動後可開啟[繁體中文目錄](http://localhost:4321/)或[英文目錄](http://localhost:4321/en/)。
+
+## 使用品牌素材包
+
+安裝完成後，執行 `npm run brand:kit`，再開啟 `.local/brand-kit/index.html`。離線指南收錄中英文標誌、明暗配色、字型、圖示、分享圖與使用條款。[品牌與設計指南](docs/brand.md)也說明目錄和作品的版面原則，以及如何重新產生和檢查素材。
 
 ## 把 HTML 作品放上行間
 

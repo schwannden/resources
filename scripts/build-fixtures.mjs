@@ -2,6 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fixturePublic } from './fixture-public.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const astroBin = resolve(root, 'node_modules/astro/bin/astro.mjs');
@@ -40,7 +41,7 @@ for (const build of builds) {
     env: {
       ...process.env,
       RESOURCES_DIR: build.resourcesDir,
-      ASTRO_PUBLIC_DIR: build.publicDir,
+      ASTRO_PUBLIC_DIR: fixturePublic(build.publicDir, outDir),
       ASTRO_OUT_DIR: build.outDir,
       NEXT_PUBLIC_GA_ID: build.gaId,
       ASTRO_TELEMETRY_DISABLED: '1',

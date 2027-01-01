@@ -8,7 +8,7 @@ import {
 } from './catalog';
 import { messages } from './messages';
 import { localeSwitchLink, type LocaleSwitchLink } from './navigation';
-import { defaultOgImage } from './og-image';
+import { defaultOgImage, resourceOgImage } from './og-image';
 import { getCoverImage, loadCatalog } from './registry';
 import { buildSeo, pageTitle, type Seo } from './seo';
 import type { Locale } from './site';
@@ -83,6 +83,8 @@ export async function resolveResourcePage(
   const isNested = clean !== '';
   const cover = getCoverImage(resource.id);
   const coverAlt = cover ? messages[locale].coverAlt(meta.title) : undefined;
+  const rootMeta = resource.manifest.locales[locale];
+  if (!rootMeta) throw new Error(`Resource "${resourceId}" has no "${locale}" root content.`);
   const seo = buildSeo({
     locale,
     title: pageTitle(meta.title, locale),
@@ -90,14 +92,16 @@ export async function resolveResourcePage(
     canonicalPath,
     alternates,
     type: isNested ? 'article' : 'website',
-    image: cover
-      ? {
-          path: cover.src,
-          alt: coverAlt ?? meta.title,
-          width: cover.width,
-          height: cover.height,
-        }
-      : defaultOgImage(locale),
+    image:
+      resourceOgImage(resource.id, locale, rootMeta.title) ??
+      (cover
+        ? {
+            path: cover.src,
+            alt: coverAlt ?? meta.title,
+            width: cover.width,
+            height: cover.height,
+          }
+        : defaultOgImage(locale)),
     jsonLd: resourceJsonLd({
       locale,
       name: meta.title,
@@ -108,8 +112,6 @@ export async function resolveResourcePage(
     }),
   });
 
-  const rootMeta = resource.manifest.locales[locale];
-  if (!rootMeta) throw new Error(`Resource "${resourceId}" has no "${locale}" root content.`);
   const rootHref = localizePath(locale, resource.id);
   const nestedPages = resource.routes;
 

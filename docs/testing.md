@@ -16,6 +16,7 @@ Add a focused test for behavior unique to an app. Render both locales. Check the
 
 ## Automated checks
 
+- `npm run brand:check` runs the [brand tests](../test/unit/brand.test.ts) included in `npm test`. They compare fresh web exports to tracked files, inspect ICO frames and the maskable safe zone, verify contrast and check the offline downloads, font licenses and project skills. To review a change, run `npm run brand:kit`, open `.local/brand-kit/index.html` offline and test the logo selector with the keyboard. Compare both editions, themes and card crops on desktop and phone. Follow the [design guide](brand.md) for source changes.
 - `npm test` runs Vitest, including isolated Astro builds. Tests cover valid and incomplete manifests, nested pages, drafts, discovery, invalid slugs, conditional search and tags, metadata, feeds, the starter command and HTML localization.
 - `npm run check:dist` checks required files, asset size and count, public output hygiene, local links, analytics, headings and metadata. It verifies reciprocal alternate links, `x-default`, working language switch targets, embedded document language, sitemap coverage and canonical URLs. It rejects generic CSS or site chrome on immersive resources. Search stays `noindex`. The real 404 has no canonical.
 - `npm run test:e2e` builds and checks the site, then runs Chromium at desktop size and with Pixel 7 emulation. The Poetry suite checks every published poem and glossary link, one language per numbered line, English recordings in both editions, seeking, scroll following, source links, accessibility and static reading. Failure screenshots and traces go to `test-results/production/`.
@@ -25,13 +26,18 @@ Add a focused test for behavior unique to an app. Render both locales. Check the
 
 The [publishing workflow](publishing.md) validates the source and checks the staged and live site. It verifies the release marker, homepage and primary asset digests, a genuinely missing URL and every route in [checks.json](../checks.json).
 
-| Path                                                                  | Status | MIME              |
-| --------------------------------------------------------------------- | ------ | ----------------- |
-| `/`, `/en/`                                                           | 200    | `text/html`       |
-| `/poetry/`, `/en/poetry/`                                             | 200    | `text/html`       |
-| `/poetry/hopkins/the-windhover/`, `/en/poetry/hopkins/the-windhover/` | 200    | `text/html`       |
-| `/assets/poetry/windhover.mp3`                                        | 200    | `audio/mpeg`      |
-| `/robots.txt`                                                         | 200    | `text/plain`      |
-| `/sitemap.xml`                                                        | 200    | `application/xml` |
+| Path                                                                                                 | Status | MIME                        |
+| ---------------------------------------------------------------------------------------------------- | ------ | --------------------------- |
+| `/`, `/en/`                                                                                          | 200    | `text/html`                 |
+| `/poetry/`, `/en/poetry/`                                                                            | 200    | `text/html`                 |
+| `/poetry/hopkins/the-windhover/`, `/en/poetry/hopkins/the-windhover/`                                | 200    | `text/html`                 |
+| `/assets/poetry/windhover.mp3`                                                                       | 200    | `audio/mpeg`                |
+| `/favicon.svg`                                                                                       | 200    | `image/svg+xml`             |
+| `/favicon.ico`                                                                                       | 200    | `image/vnd.microsoft.icon`  |
+| `/site.webmanifest`                                                                                  | 200    | `application/manifest+json` |
+| `/apple-touch-icon.png`, `/brand/icon-192.png`, `/brand/icon-512.png`, `/brand/maskable-512.png`     | 200    | `image/png`                 |
+| `/og-image.png`, `/og-image-en.png`, `/assets/poetry/og-image.png`, `/assets/poetry/og-image-en.png` | 200    | `image/png`                 |
+| `/robots.txt`                                                                                        | 200    | `text/plain`                |
+| `/sitemap.xml`                                                                                       | 200    | `application/xml`           |
 
 Keep these probes aligned with changes to required paths and assets. Verify the live app after a release. Local tests cannot verify DNS, HTTPS, real devices, screen-reader output or translation quality. Analytics is off in production.

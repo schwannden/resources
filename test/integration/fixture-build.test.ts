@@ -4,6 +4,7 @@ import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as cheerio from 'cheerio';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { fixturePublic } from '../../scripts/fixture-public';
 import { messages } from '../../src/lib/messages';
 import { SITE_INTRO, SITE_NAME, SITE_TAGLINE } from '../../src/lib/site';
 
@@ -34,7 +35,7 @@ function build(spec: BuildSpec): BuildResult {
     env: {
       ...process.env,
       RESOURCES_DIR: spec.resources,
-      ASTRO_PUBLIC_DIR: spec.publicDir,
+      ASTRO_PUBLIC_DIR: fixturePublic(spec.publicDir, outAbs),
       ASTRO_OUT_DIR: spec.outDir,
       NEXT_PUBLIC_GA_ID: spec.gaId,
       ASTRO_TELEMETRY_DISABLED: '1',
@@ -223,6 +224,21 @@ describe('discovery fixture build', () => {
     expect(discovery.has('404.html')).toBe(true);
     expect(discovery.has('sitemap.xml')).toBe(true);
     expect(discovery.has('robots.txt')).toBe(true);
+  });
+
+  it('falls back to the cover or the localized directory card when no app card exists', () => {
+    for (const [prefix, image] of [
+      ['', 'og-image.png'],
+      ['/en', 'og-image-en.png'],
+    ]) {
+      const widget = discovery.route$(`${prefix}/aurora-widget/`);
+      expect(widget('meta[property="og:image"]').attr('content')).toBe(`${origin}/${image}`);
+      const root = discovery.route$(`${prefix}/field-notes/`);
+      const cover = root('meta[property="og:image"]').attr('content');
+      expect(cover).toMatch(/^https:\/\/resources\.schwannden\.com\/_astro\/cover\./);
+      const chapter = discovery.route$(`${prefix}/field-notes/chapters/first-light/`);
+      expect(chapter('meta[property="og:image"]').attr('content')).toBe(cover);
+    }
   });
 
   it('excludes drafts, their assets and their copy from every output', () => {

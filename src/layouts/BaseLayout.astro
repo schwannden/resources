@@ -1,8 +1,10 @@
 ---
 import Analytics from '../components/Analytics.astro';
 import LocalePreference from '../components/LocalePreference.astro';
-import favicon from '../assets/favicon.svg';
+import { brandColors } from '../lib/brand-colors';
 import { serializeJsonLd, type Seo } from '../lib/seo';
+import { SITE_CREATOR } from '../lib/site';
+import tokens from '../styles/brand.css?raw';
 
 interface Props {
   seo: Seo;
@@ -11,6 +13,7 @@ interface Props {
 }
 
 const { seo, bodyClass, themeColor = 'editorial' } = Astro.props;
+const { light, dark } = brandColors(tokens);
 ---
 
 <!doctype html>
@@ -19,6 +22,7 @@ const { seo, bodyClass, themeColor = 'editorial' } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{seo.title}</title>
+    <meta name="author" content={SITE_CREATOR} />
     <meta name="description" content={seo.description} />
     {seo.canonical && <link rel="canonical" href={seo.canonical} />}
     {seo.alternates.map((alternate) => (
@@ -52,14 +56,22 @@ const { seo, bodyClass, themeColor = 'editorial' } = Astro.props;
     <meta name="twitter:description" content={seo.twitter.description} />
     {seo.twitter.image && <meta name="twitter:image" content={seo.twitter.image} />}
     {seo.twitter.imageAlt && <meta name="twitter:image:alt" content={seo.twitter.imageAlt} />}
-    <link rel="icon" type="image/svg+xml" href={favicon.src} />
+    <link
+      rel="icon"
+      type="image/vnd.microsoft.icon"
+      sizes="16x16 32x32 48x48"
+      href="/favicon.ico"
+    />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     {themeColor === 'editorial' ? (
       <>
-        <meta name="theme-color" content="#f6efe1" media="(prefers-color-scheme: light)" />
-        <meta name="theme-color" content="#15120f" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content={light.paper} media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content={dark.paper} media="(prefers-color-scheme: dark)" />
       </>
     ) : (
-      <meta name="theme-color" content="#15120f" />
+      <meta name="theme-color" content={dark.paper} />
     )}
     {seo.jsonLd.length > 0 && (
       <script type="application/ld+json" set:html={serializeJsonLd(seo.jsonLd)} />

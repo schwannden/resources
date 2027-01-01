@@ -2,8 +2,8 @@
 import EditorialLayout from '../layouts/EditorialLayout.astro';
 import FeatureResourceCard from './FeatureResourceCard.astro';
 import ResourceCard from './ResourceCard.astro';
-import HeroArt from './art/HeroArt.astro';
-import SprigDivider from './art/SprigDivider.astro';
+import HeroArt from '../../brand/windows.svg';
+import SprigDivider from '../../brand/sprig.svg';
 import { HOME_PATHS, type Catalog } from '../lib/catalog';
 import { messages } from '../lib/messages';
 import { pageSeo } from '../lib/page-seo';
@@ -71,7 +71,7 @@ const directoryHeading = resources.length === 1 ? copy.featuredLabel : copy.dire
         <p class="home-hero__intro">{SITE_INTRO[locale]}</p>
       </div>
       <div class="home-hero__art">
-        <HeroArt />
+        <HeroArt aria-hidden="true" focusable="false" class="hero-art" />
       </div>
     </section>
 
@@ -87,7 +87,7 @@ const directoryHeading = resources.length === 1 ? copy.featuredLabel : copy.dire
 
       {resources.length === 0 && (
         <div class="empty-state">
-          <SprigDivider class="sprig-divider" />
+          <SprigDivider aria-hidden="true" focusable="false" class="sprig-divider" />
           <h3 class="empty-state__title">{copy.emptyTitle}</h3>
           <p class="empty-state__body">{copy.emptyBody}</p>
         </div>

@@ -16,6 +16,9 @@ Open [the Chinese home](http://localhost:4321/) or [the English home](http://loc
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
 | `npm run new:resource -- <id> [file.html]` | Create a bilingual draft from HTML or the working example                                               |
 | `npm run dev`                              | Run Astro with source updates                                                                           |
+| `npm run brand:kit`                        | Export the [brand kit](brand.md) to `.local/brand-kit/` for offline use                                 |
+| `npm run brand:generate`                   | Refresh tracked icons, the web manifest and both pairs of sharing cards                                 |
+| `npm run brand:check`                      | Compare fresh exports to tracked artwork and check the guide, palette and skills                        |
 | `npm run build`                            | Build the static site into `dist/`                                                                      |
 | `npm run preview`                          | Serve the latest build at `127.0.0.1:4321` with directory redirects, MIME types and real 404s           |
 | `npm run lint`                             | Run ESLint for JavaScript, TypeScript, Astro and React                                                  |
@@ -33,6 +36,7 @@ Rebuild before previewing source changes. Stop local preview and development ser
 
 ## Project conventions
 
+- [Brand and design](brand.md) covers the shared workflow. Use [schwannden-brand](../.agents/skills/schwannden-brand/SKILL.md) for assets and [schwannden-design](../.agents/skills/schwannden-design/SKILL.md) for the interface. The exporter shapes installed Fontsource subsets locally. It needs no system font, network connection or prior Astro build.
 - [Adding a resource](adding-a-resource.md) covers layouts, imports, bilingual content, routing and media. The `@/` import alias resolves to `src/`.
 - [AGENTS.md](../AGENTS.md) is the shared project guidance. [author-resource](../.agents/skills/author-resource/SKILL.md) covers creation and editing. [verify-resource](../.agents/skills/verify-resource/SKILL.md) covers browser checks and review. The Claude entry points are relative links to the same files.
 - [Astro](../astro.config.ts) uses static output, i18n, directory paths, React and the [resource integration](../src/integrations/resource-pipeline.ts). The Tailwind Vite plugin scans shared pages and components. Keep resources self-contained.

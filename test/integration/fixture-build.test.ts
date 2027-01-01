@@ -601,6 +601,7 @@ describe('discovery fixture build', () => {
       for (const token of [
         'googletagmanager',
         'data-analytics-consent',
+        'data-analytics-settings',
         'site-analytics-consent',
         'G-TESTFIXTURE1',
       ]) {
@@ -618,16 +619,21 @@ describe('GA opt-in fixture build', () => {
     expect(zhConsent.attr('data-ga-id')).toBe('G-TESTFIXTURE1');
     expect(zhConsent.attr('hidden')).toBeDefined();
     expect(zhConsent.text()).toContain('允許分析');
+    expect(zhHome('button[data-analytics-settings][hidden]').text()).toContain('分析設定');
     expect(zhHome('script[src*="googletagmanager"]').length).toBe(0);
 
     const enSearch = ga.route$('/en/search/');
     const enConsent = enSearch('aside[data-analytics-consent]');
     expect(enConsent.attr('data-ga-id')).toBe('G-TESTFIXTURE1');
     expect(enConsent.text()).toContain('Allow analytics');
+    expect(enSearch('button[data-analytics-settings][hidden]').text()).toContain(
+      'Analytics settings',
+    );
 
     const immersive = ga.route$('/stage-note/');
     expect(immersive('.site-root').length).toBe(0);
     expect(immersive('aside[data-analytics-consent]').length).toBe(1);
+    expect(immersive('button[data-analytics-settings]').length).toBe(1);
 
     expect(
       [...ga.text.entries()].some(

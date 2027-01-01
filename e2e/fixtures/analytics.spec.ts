@@ -15,13 +15,16 @@ test.describe('analytics opt-in build', () => {
     await page.goto(`${GA_URL}/`);
 
     const banner = page.locator('[data-analytics-consent]');
+    const settings = page.locator('[data-analytics-settings]');
     await expect(banner).toBeVisible();
     await expect(banner).toContainText('允許分析');
     await expect(banner).toContainText('不會傳送搜尋字詞或頁面內容');
+    await expect(settings).toBeHidden();
     expect(external).toEqual([]);
 
     await page.locator('[data-analytics-accept]').click();
     await expect(banner).toBeHidden();
+    await expect(settings).toBeVisible();
     await waitForAnalytics(page);
     expect(await page.evaluate(() => localStorage.getItem('site-analytics-consent'))).toBe(
       'granted',
@@ -55,6 +58,7 @@ test.describe('analytics opt-in build', () => {
     });
     await waitForAnalytics(page);
     await expect(banner).toBeHidden();
+    await expect(settings).toBeVisible();
     const nextEntries = await dataLayerEntries(page);
     const nextView = nextEntries.find((entry) => entry[0] === 'event' && entry[1] === 'page_view');
     expect(nextView?.[2]).toMatchObject({
@@ -76,11 +80,13 @@ test.describe('analytics opt-in build', () => {
     const external = await guardExternal(page);
     await page.goto(`${GA_URL}/`);
     const banner = page.locator('[data-analytics-consent]');
+    const settings = page.locator('[data-analytics-settings]');
     await expect(banner).toBeVisible();
     await expect(banner).toContainText('拒絕');
 
     await page.locator('[data-analytics-decline]').click();
     await expect(banner).toBeHidden();
+    await expect(settings).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('site-analytics-consent'))).toBe(
       'denied',
     );
@@ -99,6 +105,7 @@ test.describe('analytics opt-in build', () => {
 
     await page.reload();
     await expect(banner).toBeHidden();
+    await expect(settings).toBeVisible();
     await expect
       .poll(() =>
         page.evaluate(
@@ -111,6 +118,40 @@ test.describe('analytics opt-in build', () => {
     expect(await page.evaluate(() => localStorage.getItem('site-analytics-consent'))).toBe(
       'denied',
     );
+  });
+
+  test('reopens consent settings and applies a changed decision', async ({ page }) => {
+    const external = await guardExternal(page);
+    await page.goto(`${GA_URL}/`);
+    const banner = page.locator('[data-analytics-consent]');
+    const settings = page.locator('[data-analytics-settings]');
+
+    await page.locator('[data-analytics-decline]').click();
+    await expect(settings).toBeVisible();
+    await settings.click();
+    await expect(banner).toBeVisible();
+    await expect(settings).toBeHidden();
+
+    await page.locator('[data-analytics-accept]').click();
+    await expect(banner).toBeHidden();
+    await expect(settings).toBeVisible();
+    await waitForAnalytics(page);
+    expect(await page.evaluate(() => localStorage.getItem('site-analytics-consent'))).toBe(
+      'granted',
+    );
+    expect(external).toEqual(['https://www.googletagmanager.com/gtag/js?id=G-TESTFIXTURE1']);
+
+    await settings.click();
+    await page.locator('[data-analytics-decline]').click();
+    expect(await page.evaluate(() => localStorage.getItem('site-analytics-consent'))).toBe(
+      'denied',
+    );
+    expect(
+      await page.evaluate(
+        () => (window as unknown as Record<string, unknown>)['ga-disable-G-TESTFIXTURE1'],
+      ),
+    ).toBe(true);
+    expect(external).toHaveLength(1);
   });
 
   test('suppresses the banner and analytics for GPC and DNT', async ({ browser }) => {
@@ -143,6 +184,7 @@ test.describe('analytics opt-in build', () => {
           )
           .toBe(true);
         await expect(page.locator('[data-analytics-consent]')).toBeHidden();
+        await expect(page.locator('[data-analytics-settings]')).toBeHidden();
         await page.waitForTimeout(200);
         expect(external).toEqual([]);
         expect(
@@ -170,6 +212,7 @@ test.describe('non-GA build', () => {
     const external = await guardExternal(page);
     await page.goto(`${FIXTURE_URL}/`);
     await expect(page.locator('[data-analytics-consent]')).toHaveCount(0);
+    await expect(page.locator('[data-analytics-settings]')).toHaveCount(0);
     await page.waitForTimeout(200);
     expect(external).toEqual([]);
     expect(await page.evaluate(() => localStorage.getItem('site-analytics-consent'))).toBeNull();

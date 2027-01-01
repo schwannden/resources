@@ -112,6 +112,7 @@ if (!gaId) {
     if (
       content.includes('googletagmanager') ||
       content.includes('data-analytics-consent') ||
+      content.includes('data-analytics-settings') ||
       content.includes('site-analytics-consent')
     ) {
       fail(`Analytics code found in a build without NEXT_PUBLIC_GA_ID: ${rel}`);
@@ -119,8 +120,12 @@ if (!gaId) {
   }
 } else {
   for (const rel of ['index.html', 'en/index.html', '404.html']) {
-    if (!(textFiles.get(rel) ?? '').includes('data-analytics-consent')) {
+    const html = textFiles.get(rel) ?? '';
+    if (!html.includes('data-analytics-consent')) {
       fail(`Analytics consent notice missing on ${rel}`);
+    }
+    if (!html.includes('data-analytics-settings')) {
+      fail(`Analytics settings control missing on ${rel}`);
     }
   }
   const hasLoader = [...textFiles.values()].some((content) => content.includes('googletagmanager'));

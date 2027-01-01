@@ -19,7 +19,7 @@ This is the public source for [行間](https://resources.schwannden.com/) and [B
 
 ## Check and publish
 
-Use Node.js `24.18.0` and npm `11.16.0`. Run `npm ci` and install Chromium as described in [development](docs/development.md). Use npm for dependency changes and keep `package-lock.json` as the only dependency lockfile. Run `npm run format` and `npm run validate` before committing. [Testing](docs/testing.md) describes the browser and build checks.
+Use Node.js `24.18.0` and npm `11.16.0`. Run `npm ci`, install Chromium and install the local Git hooks with `npm run hooks:install` as described in [development](docs/development.md). Use npm for dependency changes and keep `package-lock.json` as the only dependency lockfile. Run `npm run format` and `npm run validate` before committing. [Testing](docs/testing.md) describes the hooks, axe accessibility checks and browser and build checks.
 
 Commit the web exports in `public/` with their brand sources. Keep builds, offline kits, screenshots, credentials, account details, private plans and local paths out of Git and public PRs. Put browser evidence under ignored `test-results/` and scratch files under ignored `.local/`. Check distribution rights and credits before pushing.
 

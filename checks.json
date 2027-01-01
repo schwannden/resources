@@ -1,5 +1,6 @@
 [
   { "path": "/", "status": 200, "mime": "text/html" },
+  { "path": "/en", "status": 307, "location": "/en/" },
   { "path": "/en/", "status": 200, "mime": "text/html" },
   { "path": "/poetry/", "status": 200, "mime": "text/html" },
   { "path": "/en/poetry/", "status": 200, "mime": "text/html" },

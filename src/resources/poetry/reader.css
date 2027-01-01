@@ -1808,6 +1808,9 @@ footer .textlink {
   color: var(--muted);
 }
 .foot-notices a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   color: var(--muted);
   text-decoration: underline;
   text-underline-offset: 3px;

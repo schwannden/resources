@@ -52,4 +52,4 @@ Audio uses `preload="none"`. The [static host returns full files for byte-range 
 
 ## Delivery and privacy
 
-The Worker `schwannden-resources` serves `dist/` with directory paths and real error responses. The only release path is the [checked workflow](publishing.md). Framework fonts come from local Fontsource packages. GA4 is deferred. Builds without a valid `NEXT_PUBLIC_GA_ID` contain no analytics loader. The consent behavior is exercised in an isolated fixture, and production supplies no measurement ID.
+The Worker `schwannden-resources` serves `dist/` with directory paths and real error responses. The only release path is the [checked workflow](publishing.md). Framework fonts come from local Fontsource packages. GA4 loads through the consent gate when a valid `NEXT_PUBLIC_GA_ID` is supplied at build time. The publish workflow supplies `G-9T1MZW67EH` on main pushes. The gate honors Global Privacy Control and Do Not Track, loads gtag only after acceptance, strips query strings and fragments from reported URLs, and reopens from Analytics settings. Builds without a valid measurement ID contain no consent markup or analytics loader.

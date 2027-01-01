@@ -41,4 +41,4 @@ The [publishing workflow](publishing.md) validates the source and checks the sta
 | `/robots.txt`                                                                                        | 200    | `text/plain`                |
 | `/sitemap.xml`                                                                                       | 200    | `application/xml`           |
 
-The `/en` probe expects a `307` response with `Location: /en/` from Worker static assets, verified locally with Wrangler. Keep these probes aligned with changes to required paths and assets. Verify the live app after a release. Local tests cannot verify DNS, HTTPS, real devices, screen-reader output or translation quality. Analytics is off in production.
+The `/en` probe expects a `307` response with `Location: /en/` from Worker static assets, verified locally with Wrangler. Keep these probes aligned with changes to required paths and assets. Verify the live app after a release. Local tests cannot verify DNS, HTTPS, real devices, screen-reader output or translation quality. Production collects analytics only after visitors accept the consent notice.

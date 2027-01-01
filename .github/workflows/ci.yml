@@ -39,6 +39,7 @@ jobs:
       hostname: resources.schwannden.com
       profile: astro
       directory: '.'
+      ga-id: G-9T1MZW67EH
       dependency-review: true
 
   publish:
@@ -49,6 +50,7 @@ jobs:
       hostname: resources.schwannden.com
       profile: astro
       directory: '.'
+      ga-id: G-9T1MZW67EH
     secrets:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -51,3 +51,24 @@ const declineStyle = `${buttonBase}border:1px solid #8a7a66;background:transpare
 
   initAnalyticsConsent();
 </script>
+
+<style is:inline>
+  body:has([data-analytics-consent]:not([hidden])),
+  body:has([data-analytics-settings]:not([hidden])) {
+    padding-bottom: 8rem;
+  }
+  body:has([data-analytics-consent]:not([hidden])) .player,
+  body:has([data-analytics-consent]:not([hidden])) .toast {
+    bottom: calc(20px + env(safe-area-inset-bottom) + 5rem);
+  }
+  body:has([data-analytics-settings]:not([hidden])) .player,
+  body:has([data-analytics-settings]:not([hidden])) .toast {
+    bottom: calc(20px + env(safe-area-inset-bottom) + 4rem);
+  }
+  @media (max-width: 720px) {
+    body:has([data-analytics-consent]:not([hidden])) .player,
+    body:has([data-analytics-consent]:not([hidden])) .toast {
+      bottom: calc(20px + env(safe-area-inset-bottom) + 9rem);
+    }
+  }
+</style>

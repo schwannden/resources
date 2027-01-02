@@ -94,9 +94,11 @@ export function initAnalyticsConsent(doc: Document = document, win: Window = win
   const accept = banner.querySelector<HTMLButtonElement>('[data-analytics-accept]');
   const decline = banner.querySelector<HTMLButtonElement>('[data-analytics-decline]');
 
+  let reopened = false;
   const showNotice = (visible: boolean): void => {
     banner.hidden = !visible;
     if (settings) settings.hidden = visible;
+    if (!visible) reopened = false;
   };
 
   const decide = (consent: AnalyticsConsent): void => {
@@ -125,7 +127,14 @@ export function initAnalyticsConsent(doc: Document = document, win: Window = win
   accept?.addEventListener('click', () => decide('granted'));
   decline?.addEventListener('click', () => decide('denied'));
   settings?.addEventListener('click', () => {
+    reopened = true;
     showNotice(true);
     accept?.focus();
+  });
+  // A first visit still needs an explicit choice; only a reopened notice can be dismissed.
+  doc.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !reopened || banner.hidden) return;
+    showNotice(false);
+    settings?.focus();
   });
 }

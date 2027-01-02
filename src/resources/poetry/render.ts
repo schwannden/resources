@@ -142,8 +142,17 @@ export function render({ locale, path, homeHref, language }: ResourceProps) {
     );
     const list = readings.filter(([, w]) => w.poet === poet);
     for (const group of $('[data-works]')) {
-      const nav = $(group).addClass('readings').attr('aria-label', label('Poems', '詩選'));
-      for (const k of nav.attr('data-works')!.split(' ')) {
+      const keys = $(group).attr('data-works')!.split(' ');
+      // Each landmark lists a run of consecutively numbered poems; name it by those visible numbers.
+      const numbers = keys.map((k) =>
+        String(list.findIndex(([id]) => id === k) + 1).padStart(2, '0'),
+      );
+      const range =
+        numbers.length > 1 ? numbers[0] + '–' + numbers[numbers.length - 1] : numbers[0];
+      const nav = $(group)
+        .addClass('readings')
+        .attr('aria-label', label('Poems', '詩選') + ' ' + range);
+      for (const k of keys) {
         const info = works[k as keyof typeof works];
         const n = list.findIndex(([id]) => id === k) + 1;
         const a = $('<a></a>')

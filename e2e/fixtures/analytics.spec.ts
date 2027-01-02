@@ -166,6 +166,31 @@ test.describe('analytics opt-in build', () => {
     expect(external).toHaveLength(1);
   });
 
+  test('reopened consent notice focuses Accept and dismisses on Escape', async ({ page }) => {
+    const external = await guardExternal(page);
+    await page.goto(`${GA_URL}/`);
+    const banner = page.locator('[data-analytics-consent]');
+    const settings = page.locator('[data-analytics-settings]');
+    await expect(banner).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(banner).toBeVisible();
+
+    await page.locator('[data-analytics-decline]').click();
+    await expect(settings).toBeVisible();
+    await settings.click();
+    await expect(banner).toBeVisible();
+    await expect(page.locator('[data-analytics-accept]')).toBeFocused();
+
+    await page.keyboard.press('Escape');
+    await expect(banner).toBeHidden();
+    await expect(settings).toBeVisible();
+    await expect(settings).toBeFocused();
+    expect(await page.evaluate(() => localStorage.getItem('site-analytics-consent'))).toBe(
+      'denied',
+    );
+    expect(external).toEqual([]);
+  });
+
   test('suppresses the banner and analytics for GPC and DNT', async ({ browser }) => {
     const scripts = [
       () => {

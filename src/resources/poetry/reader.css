@@ -205,7 +205,9 @@ h3 {
   line-height: 1.05;
   font-weight: 430;
 }
-h3 {
+h3,
+.chapter .copy h2,
+.chapter .feature h2 {
   font-size: clamp(32px, 2.84vw, 44px);
   line-height: 1.14;
   letter-spacing: -0.035em;
@@ -277,6 +279,7 @@ sup {
   display: inline-flex;
   align-items: center;
   gap: 13px;
+  min-height: 24px;
   color: var(--title);
   white-space: nowrap;
 }
@@ -749,13 +752,16 @@ html[data-theme='night'] .scene {
 }
 .copy p + p,
 .explain p + p,
-.copy > p + h3 {
+.copy > p + h3,
+.chapter .copy > p + h2 {
   margin-top: 1em;
 }
-.copy > p + h3 {
+.copy > p + h3,
+.chapter .copy > p + h2 {
   margin-top: 1.47em;
 }
-.copy h3 {
+.copy h3,
+.chapter .copy h2 {
   margin-bottom: 0.47em;
 }
 .copy i,
@@ -994,7 +1000,7 @@ html[data-theme='night'] :is(.signature, .yours) {
   height: 1px;
   background: var(--linegold);
 }
-.chapter :is(h1, h2) {
+.chapter-intro :is(h1, h2) {
   margin-bottom: 0.32em;
 }
 .chapter-intro p {
@@ -1195,6 +1201,9 @@ html[data-theme='night'] :is(.signature, .yours) {
   text-underline-offset: 0.19em;
   text-decoration-skip-ink: none;
   cursor: help;
+  /* Enlarge the hit area while the negative margin keeps the word's line box unchanged. */
+  padding: 3px 5px;
+  margin: -3px -5px;
 }
 .hide-hints .gloss {
   text-decoration-color: transparent;
@@ -1219,7 +1228,8 @@ html[data-theme='night'] :is(.signature, .yours) {
   border: 1px solid var(--rule);
   border-radius: 9px;
 }
-.feature h3 {
+.feature h3,
+.chapter .feature h2 {
   font-size: clamp(28px, 2.52vw, 38px);
   padding-top: 4px;
 }
@@ -2726,7 +2736,9 @@ dialog[open]::backdrop {
   .chapter-intro :is(h1, h2) {
     margin-bottom: 18px;
   }
-  .chapter h3 {
+  .chapter h3,
+  .chapter .copy h2,
+  .chapter .feature h2 {
     font-size: 30px;
   }
   #letters .chapter-intro p {
@@ -2813,7 +2825,8 @@ dialog[open]::backdrop {
   .sky {
     padding: 0;
   }
-  .feature h3 {
+  .feature h3,
+  .chapter .feature h2 {
     font-size: 27px;
   }
   .featuretop {
@@ -3308,7 +3321,7 @@ dialog[open]::backdrop {
     color: inherit;
     text-decoration: none;
   }
-  .chapter :is(h1, h2),
+  .chapter-intro :is(h1, h2),
   .intro h2 {
     font-size: 35pt;
   }
@@ -3328,6 +3341,8 @@ dialog[open]::backdrop {
   }
   .chapter-intro,
   h3,
+  .chapter .copy h2,
+  .chapter .feature h2,
   summary {
     break-after: avoid;
   }
@@ -3529,7 +3544,7 @@ html:lang(zh) :is(i, em):lang(zh) {
 html:lang(zh)
   :is(
     .hero h1,
-    .chapter :is(h1, h2),
+    .chapter-intro :is(h1, h2),
     .intro h2,
     .outro h2,
     .archive h2,
@@ -3540,18 +3555,23 @@ html:lang(zh)
     .definition h3,
     .foldlabel strong,
     .archive summary
-  ) {
+  ),
+html:lang(zh) .chapter .copy h2,
+html:lang(zh) .chapter .feature h2 {
   letter-spacing: 0.02em;
   font-weight: 570;
   line-height: 1.36;
 }
-html:lang(zh) :is(.intro h2, .outro h2, .archive h2, .chapter :is(h1, h2)) {
+html:lang(zh) :is(.intro h2, .outro h2, .archive h2, .chapter-intro :is(h1, h2)) {
   font-size: clamp(43px, 4.15vw, 66px);
 }
-html:lang(zh) :is(.copy h3, .feature h3) {
+html:lang(zh) :is(.copy h3, .feature h3),
+html:lang(zh) .chapter .copy h2,
+html:lang(zh) .chapter .feature h2 {
   font-size: clamp(27px, 2.3vw, 36px);
 }
-html:lang(zh) .copy h3 {
+html:lang(zh) .copy h3,
+html:lang(zh) .chapter .copy h2 {
   margin-bottom: 0.74em;
 }
 html:lang(zh) .brand {
@@ -3960,11 +3980,13 @@ html:lang(zh) .now small {
   html:lang(zh) .label {
     font-size: 11.5px;
   }
-  html:lang(zh) :is(.intro h2, .outro h2, .archive h2, .chapter :is(h1, h2)) {
+  html:lang(zh) :is(.intro h2, .outro h2, .archive h2, .chapter-intro :is(h1, h2)) {
     font-size: clamp(32px, 8.55vw, 46px);
     letter-spacing: 0.025em;
   }
-  html:lang(zh) :is(.copy h3, .feature h3) {
+  html:lang(zh) :is(.copy h3, .feature h3),
+  html:lang(zh) .chapter .copy h2,
+  html:lang(zh) .chapter .feature h2 {
     font-size: clamp(23px, 6.1vw, 29px);
   }
   html:lang(zh) .chapter-intro p {
@@ -4163,7 +4185,7 @@ html:lang(zh) .now small {
   html:lang(zh) .verse {
     --verse-size: 12pt;
   }
-  html:lang(zh) :is(.intro h2, .outro h2, .archive h2, .chapter :is(h1, h2)) {
+  html:lang(zh) :is(.intro h2, .outro h2, .archive h2, .chapter-intro :is(h1, h2)) {
     font-size: 30pt;
   }
   html:lang(zh) .hook {
@@ -4209,7 +4231,8 @@ html:lang(zh) .now small {
   text-wrap: balance;
   margin: 0 auto;
 }
-.copy p.turn-question + h3 {
+.copy p.turn-question + h3,
+.chapter .copy p.turn-question + h2 {
   margin-top: 1.7em;
 }
 .note-ref {
@@ -4830,12 +4853,12 @@ html:lang(zh) .volume p {
 :is(#dickinson, #herbert) .portrait img {
   filter: sepia(0.28) brightness(1.17);
 }
-:is(#dickinson, #herbert) .chapter :is(h1, h2) {
+:is(#dickinson, #herbert) .chapter-intro :is(h1, h2) {
   max-width: 16em;
   margin-inline: auto;
   line-height: 1.09;
 }
-html:lang(zh) :is(#dickinson, #herbert) .chapter :is(h1, h2) {
+html:lang(zh) :is(#dickinson, #herbert) .chapter-intro :is(h1, h2) {
   line-height: 1.4;
 }
 :is(#dickinson, #herbert) .poem {
@@ -5079,7 +5102,7 @@ html:lang(zh) :is(#dickinson, #herbert) .chapter :is(h1, h2) {
 :is(#dickinson, #herbert) .chapterlabel > span:not([data-i18n]) {
   flex: none;
 }
-:is(#dickinson, #herbert) .chapter :is(h1, h2) {
+:is(#dickinson, #herbert) .chapter-intro :is(h1, h2) {
   overflow-wrap: anywhere;
 }
 #ed-visit .letterquote {
@@ -5275,6 +5298,11 @@ main[data-volume] {
   color: var(--bronze);
   font: 550 15px/1.6 var(--ui);
   text-underline-offset: 0.26em;
+}
+.reader .directory-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
 }
 .reader .byline,
 .reader .back-to-text {

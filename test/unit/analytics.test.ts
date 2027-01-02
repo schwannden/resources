@@ -28,16 +28,23 @@ function makeEnv(options: FakeOptions = {}) {
     accept?: () => void;
     decline?: () => void;
     settingsClick?: () => void;
+    keydown?: (event: { key: string }) => void;
+    acceptFocused: number;
+    settingsFocused: number;
   } = {
     storage: new Map(),
     appended: [],
+    acceptFocused: 0,
+    settingsFocused: 0,
   };
   if (options.stored !== null && options.stored !== undefined) {
     state.storage.set(ANALYTICS_CONSENT_KEY, options.stored);
   }
 
   const accept = {
-    focus: () => undefined,
+    focus: () => {
+      state.acceptFocused++;
+    },
     addEventListener: (_type: string, listener: () => void) => {
       state.accept = listener;
     },
@@ -49,6 +56,9 @@ function makeEnv(options: FakeOptions = {}) {
   };
   const settings = {
     hidden: true,
+    focus: () => {
+      state.settingsFocused++;
+    },
     addEventListener: (_type: string, listener: () => void) => {
       state.settingsClick = listener;
     },
@@ -70,6 +80,9 @@ function makeEnv(options: FakeOptions = {}) {
           ? settings
           : null,
     createElement: () => ({}),
+    addEventListener: (type: string, listener: (event: { key: string }) => void) => {
+      if (type === 'keydown') state.keydown = listener;
+    },
     head: { appendChild: (element: unknown) => state.appended.push(element as never) },
   } as unknown as Document;
 
@@ -237,6 +250,27 @@ describe('initAnalyticsConsent', () => {
     expect(env.state.storage.get(ANALYTICS_CONSENT_KEY)).toBe('denied');
     expect(env.state.appended).toHaveLength(1);
     expect((env.win as unknown as Record<string, unknown>)['ga-disable-G-TEST1234']).toBe(true);
+  });
+
+  it('dismisses a reopened notice on Escape while the first notice waits for a choice', () => {
+    const env = makeEnv();
+    initAnalyticsConsent(env.doc, env.win);
+    env.state.keydown?.({ key: 'Escape' });
+    expect(env.banner.hidden).toBe(false);
+
+    env.state.decline?.();
+    env.state.settingsClick?.();
+    expect(env.banner.hidden).toBe(false);
+    expect(env.state.acceptFocused).toBe(1);
+    env.state.keydown?.({ key: 'Enter' });
+    expect(env.banner.hidden).toBe(false);
+
+    env.state.keydown?.({ key: 'Escape' });
+    expect(env.banner.hidden).toBe(true);
+    expect(env.settings.hidden).toBe(false);
+    expect(env.state.settingsFocused).toBe(1);
+    expect(env.state.storage.get(ANALYTICS_CONSENT_KEY)).toBe('denied');
+    expect(env.state.appended).toEqual([]);
   });
 
   it('honours a stored decision on later page views', () => {
